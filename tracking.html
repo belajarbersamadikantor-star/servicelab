@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B4F71">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<title>Cek Progres Servis Alat — RuangLab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --marine:#0B4F71; --marine-dark:#083A54; --teal:#1C8C9C; --teal-soft:#E8F4F6;
+    --paper:#FBFAF7; --ink:#1F2626; --slate:#5E6D73; --amber:#B97800; --amber-soft:#FDF5E6;
+    --line:#D9D3C4; --ok:#1C8C4A; --ok-soft:#E9F6EE; --danger:#B34237; --danger-soft:#FBEAE8;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45;}
+  .app{max-width:720px;margin:0 auto;padding:16px 16px 56px;}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;}
+  .brand img.l1{height:30px;width:auto;}
+  .brand img.l2{height:36px;width:auto;}
+  .brand-mid{flex:1;min-width:0;text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;color:var(--marine);}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:0 0 4px;color:var(--marine);letter-spacing:-.01em;}
+  .sub{font-size:13px;color:var(--slate);margin:0 0 14px;}
+
+  .search{display:flex;gap:8px;}
+  .search input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;text-transform:uppercase;letter-spacing:.04em;font-family:'IBM Plex Mono',monospace;}
+  .search input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  .btn{font:inherit;font-weight:600;font-size:14px;border:none;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--marine);color:#fff;}
+  .btn:disabled{opacity:.6;cursor:default;}
+  .btn:active{background:var(--marine-dark);}
+  .link{background:none;border:none;color:var(--marine);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:0;}
+
+  .alert{padding:11px 14px;border-radius:10px;font-size:13.5px;margin-top:12px;}
+  .alert.err{background:var(--danger-soft);color:var(--danger);}
+  .alert.warn{background:var(--amber-soft);color:#7A5200;}
+  .alert.info{background:var(--teal-soft);color:var(--marine-dark);}
+
+  /* ringkasan */
+  .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;}
+  .alat{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:var(--ink);margin:2px 0 2px;word-break:break-word;}
+  .kode{font-size:12.5px;color:var(--slate);}
+  .badge{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;background:var(--teal-soft);color:var(--marine-dark);white-space:nowrap;}
+  .badge.done{background:var(--ok-soft);color:var(--ok);}
+  .badge.ready{background:var(--amber-soft);color:#7A5200;}
+  .label-chip{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;background:var(--amber-soft);color:#7A5200;font-size:12.5px;font-weight:600;}
+
+  .stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:20px 0 6px;}
+  .step{text-align:center;font-size:11.5px;color:var(--slate);position:relative;padding-top:30px;}
+  .step::before{content:'';position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0;}
+  .step:first-child::before{display:none;}
+  .step .dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;z-index:1;}
+  .step.done{color:var(--ink);} .step.done::before{background:var(--ok);} .step.done .dot{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .step.current{color:var(--marine);font-weight:600;} .step.current::before{background:var(--ok);} .step.current .dot{border-color:var(--marine);color:var(--marine);box-shadow:0 0 0 4px var(--teal-soft);}
+
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);}
+  .meta label{display:block;font-size:11.5px;color:var(--slate);margin-bottom:1px;}
+  .meta span{font-size:14px;font-weight:500;word-break:break-word;}
+  @media (max-width:440px){ .meta{grid-template-columns:1fr;} }
+
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .pill{font-size:12px;padding:5px 10px;border-radius:8px;background:#F1EFE8;color:var(--slate);}
+  .pill.ready{background:var(--ok-soft);color:var(--ok);font-weight:600;}
+
+  h2{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 12px;color:var(--marine);}
+  .tl{position:relative;padding-left:22px;}
+  .tl::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  .tl-item{position:relative;padding-bottom:18px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{content:'';position:absolute;left:-22px;top:5px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--teal);}
+  .tl-item.first::before{border-color:var(--marine);background:var(--marine);}
+  .tl-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;}
+  .tl-title{font-weight:600;font-size:14px;}
+  .tl-time{font-size:12px;color:var(--slate);}
+  .tl-note{font-size:14px;margin-top:3px;white-space:pre-wrap;word-break:break-word;}
+  .tl-by{font-size:12px;color:var(--slate);margin-top:3px;}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px;}
+  .photos .ph{aspect-ratio:4/3;border-radius:8px;background:#EEEAE0;overflow:hidden;border:1px solid var(--line);}
+  .photos .ph.loading{animation:pulse 1.2s ease-in-out infinite;}
+  .photos img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;}
+  @keyframes pulse{50%{opacity:.55;}}
+
+  .foot{text-align:center;font-size:12px;color:var(--slate);margin-top:18px;}
+  .foot b{color:var(--ink);}
+
+  .lightbox{position:fixed;inset:0;background:rgba(8,20,28,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:100%;max-height:88vh;border-radius:8px;}
+  .lightbox button{position:absolute;top:12px;right:12px;background:#fff;border:none;border-radius:999px;width:40px;height:40px;font-size:22px;cursor:pointer;}
+  .skeleton{height:14px;border-radius:6px;background:#EEEAE0;margin:10px 0;animation:pulse 1.2s ease-in-out infinite;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">
+    <img class="l1" src="assets/logo-ruanglab-sm.png" alt="RuangLab">
+    <div class="brand-mid">Cek Progres Servis Alat</div>
+    <img class="l2" src="assets/logo-rmn-sm.png" alt="PT. Rumah Mulya Nusantara">
+  </div>
+
+  <div id="cfgWarn" class="alert err" hidden>Halaman ini belum terhubung ke server. Isi SCRIPT_URL di file tracking.html.</div>
+
+  <!-- form kode -->
+  <div class="card" id="findCard">
+    <h1>Masukkan kode tiket</h1>
+    <p class="sub">Kode tertera pada Tanda Terima (di bawah QR code), contoh <span class="mono">RMN-7K3QX9</span>. Atau scan QR code pada Tanda Terima Anda.</p>
+    <form class="search" id="findForm" autocomplete="off">
+      <input id="kodeInput" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="RMN-XXXXXX" maxlength="14" aria-label="Kode tiket">
+      <button class="btn" id="findBtn" type="submit">Cek</button>
+    </form>
+    <div id="findMsg"></div>
+  </div>
+
+  <div id="result" hidden></div>
+
+  <p class="foot" id="foot" hidden></p>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Foto">
+  <button type="button" id="lbClose" aria-label="Tutup">&times;</button>
+  <img id="lbImg" alt="Foto progres">
+</div>
+
+<script>
+(function(){
+  /* GANTI dengan URL Web App Google Apps Script (deployment baru). */
+  const SCRIPT_URL = 'PASTE_URL_WEB_APP_DI_SINI';
+  const REFRESH_MS = 60000;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let kode = '';
+  let data = null;               // balasan track terakhir
+  const photoCache = {};         // logId -> [dataUrl]
+  const photoState = {};         // logId -> 'loading' | 'done' | 'error'
+  let timer = null;
+
+  if (SCRIPT_URL.indexOf('PASTE_URL') === 0) $('cfgWarn').hidden = false;
+
+  function fmt(iso){
+    const d = new Date(iso);
+    if (!iso || isNaN(d)) return '-';
+    return d.toLocaleString('id-ID', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jakarta'}).replace(/\./g, ':');
+  }
+  function fmtDate(iso){
+    const d = new Date(iso);
+    if (!iso || isNaN(d)) return '-';
+    return d.toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric', timeZone:'Asia/Jakarta'});
+  }
+  function ago(iso, nowIso){
+    const d = new Date(iso), n = nowIso ? new Date(nowIso) : new Date();
+    if (isNaN(d)) return '';
+    const m = Math.max(0, Math.round((n - d) / 60000));
+    if (m < 1) return 'baru saja';
+    if (m < 60) return m + ' menit lalu';
+    const h = Math.round(m / 60);
+    if (h < 24) return h + ' jam lalu';
+    return Math.round(h / 24) + ' hari lalu';
+  }
+
+  async function api(params){
+    const res = await fetch(SCRIPT_URL + '?' + new URLSearchParams(params).toString());
+    if (!res.ok) throw new Error('Server tidak merespons (' + res.status + ')');
+    return res.json();
+  }
+
+  /* ---------- cari ---------- */
+  function readCodeFromUrl(){
+    const p = new URLSearchParams(location.search);
+    return (p.get('t') || p.get('kode') || '').trim();
+  }
+
+  async function load(code, opts){
+    opts = opts || {};
+    if (!opts.silent){
+      $('findMsg').innerHTML = '';
+      $('findBtn').disabled = true;
+      $('findBtn').textContent = 'Mencari…';
+      $('result').hidden = false;
+      $('result').innerHTML = '<div class="card"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:35%"></div><div class="skeleton"></div><div class="skeleton" style="width:80%"></div></div>';
+    }
+    try{
+      const r = await api({action:'track', t: code});
+      if (!r.ok){
+        if (opts.silent) return;
+        $('result').hidden = true;
+        $('findMsg').innerHTML = '<div class="alert err">' + esc(r.error || 'Data tidak ditemukan.') + '</div>';
+        return;
+      }
+      kode = r.ticket.kode;
+      const changed = !data || JSON.stringify(data.ticket) !== JSON.stringify(r.ticket) || data.logs.length !== r.logs.length;
+      data = r;
+      try{ history.replaceState(null, '', '?t=' + encodeURIComponent(kode)); }catch(e){}
+      $('kodeInput').value = kode;
+      if (changed || !opts.silent) render();
+      $('findCard').hidden = true;
+      setBanner('');
+      startTimer();
+    }catch(err){
+      if (opts.silent){ setBanner('Tidak bisa memperbarui data. Menampilkan data terakhir.'); return; }
+      $('result').hidden = true;
+      $('findMsg').innerHTML = '<div class="alert err">Gagal terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.</div>';
+    }finally{
+      $('findBtn').disabled = false;
+      $('findBtn').textContent = 'Cek';
+    }
+  }
+
+  $('findForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('kodeInput').value.trim();
+    if (!v){ $('findMsg').innerHTML = '<div class="alert err">Masukkan kode tiket terlebih dahulu.</div>'; return; }
+    load(v);
+  });
+
+  function setBanner(msg){
+    const el = $('banner');
+    if (!el) return;
+    el.hidden = !msg;
+    el.textContent = msg;
+  }
+
+  /* ---------- tampil ---------- */
+  function render(){
+    const t = data.ticket;
+    const idx = data.phases.indexOf(t.fase);
+    const finished = t.fase === 'Dikembalikan';
+    const steps = data.phases.map((p, i) => {
+      let cls = 'step';
+      if (finished || i < idx) cls += ' done';
+      else if (i === idx) cls += ' current';
+      const mark = (finished || i < idx) ? '✓' : (i + 1);
+      return '<div class="' + cls + '"><span class="dot">' + mark + '</span>' + esc(p) + '</div>';
+    }).join('');
+
+    const start = new Date(t.createdAt), end = finished ? new Date(t.updatedAt) : new Date(data.now);
+    const days = isNaN(start) ? null : Math.max(0, Math.floor((end - start) / 86400000));
+    const lamaTxt = days === null ? '-' : (days === 0 ? 'Hari ini' : days + ' hari') + (finished ? '' : ' (berjalan)');
+
+    const logs = data.logs.slice().reverse();
+    const tl = logs.map((l, i) => {
+      const title = l.label ? (l.label + (l.fase ? ' · ' + l.fase : '')) : (l.fase || 'Update');
+      const photos = (l.fotoIds && l.fotoIds.length)
+        ? '<div class="photos" data-log="' + esc(l.id) + '">' + l.fotoIds.map(() => '<div class="ph loading"></div>').join('') + '</div>' : '';
+      return '<div class="tl-item' + (i === 0 ? ' first' : '') + '">' +
+        '<div class="tl-head"><span class="tl-title">' + esc(title) + '</span><span class="tl-time">' + esc(fmt(l.waktu)) + '</span></div>' +
+        (l.catatan ? '<div class="tl-note">' + esc(l.catatan) + '</div>' : '') +
+        (l.petugas ? '<div class="tl-by">Oleh: ' + esc(l.petugas) + '</div>' : '') + photos + '</div>';
+    }).join('');
+
+    const pill = (ok, yes, no) => '<span class="pill' + (ok ? ' ready' : '') + '">' + esc(ok ? '✓ ' + yes : '• ' + no) + '</span>';
+
+    $('result').innerHTML =
+      '<div class="alert warn" id="banner" hidden></div>' +
+      '<div class="card">' +
+        '<div class="head"><div>' +
+          '<div class="kode">Kode tiket <span class="mono">' + esc(t.kode) + '</span></div>' +
+          '<div class="alat">' + esc(t.namaAlat) + (t.merkType ? ' — ' + esc(t.merkType) : '') + '</div>' +
+        '</div><div style="text-align:right">' +
+          '<span class="badge ' + (finished ? 'done' : (t.fase === 'Selesai Servis' ? 'ready' : '')) + '">' + esc(t.fase) + '</span>' +
+        '</div></div>' +
+        (t.label && !finished ? '<span class="label-chip">Tahap: ' + esc(t.label) + '</span>' : '') +
+        (t.fase === 'Selesai Servis' ? '<div class="alert info">Servis selesai. Tim kami akan menghubungi Anda untuk pengambilan/pengembalian alat.</div>' : '') +
+        '<div class="stepper">' + steps + '</div>' +
+        '<div class="meta">' +
+          '<div><label>Pemilik / Instansi</label><span>' + esc(t.customer || '-') + '</span></div>' +
+          '<div><label>Tanggal masuk</label><span>' + esc(fmtDate(t.createdAt)) + '</span></div>' +
+          (t.noSeri ? '<div><label>No. seri</label><span class="mono">' + esc(t.noSeri) + '</span></div>' : '') +
+          '<div><label>Lama di workshop</label><span>' + esc(lamaTxt) + '</span></div>' +
+        '</div>' +
+        '<div class="pills">' +
+          pill(!!t.noSuratMasuk, 'Tanda Terima Masuk', 'Tanda Terima Masuk') +
+          ((t.noSuratService || !finished) ? pill(!!t.noSuratService, 'Service Report', 'Service Report belum terbit') : '') +
+          pill(!!t.noSuratKeluar, 'Tanda Terima Pengembalian', 'Belum dikembalikan') +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><h2>Riwayat &amp; dokumentasi progres</h2>' +
+        (tl ? '<div class="tl">' + tl + '</div>' : '<p class="sub">Belum ada catatan progres.</p>') +
+      '</div>';
+
+    $('foot').hidden = false;
+    $('foot').innerHTML = 'Terakhir diperbarui <b>' + esc(ago(t.updatedAt, data.now)) + '</b> (' + esc(fmt(t.updatedAt)) + ')<br>' +
+      'Halaman memperbarui diri otomatis. <button class="link" id="reload" type="button">Muat ulang sekarang</button> · <button class="link" id="other" type="button">Cek kode lain</button>';
+    $('reload').onclick = () => load(kode, {silent:true});
+    $('other').onclick = () => { stopTimer(); data = null; $('result').hidden = true; $('foot').hidden = true; $('findCard').hidden = false; $('kodeInput').value = ''; $('kodeInput').focus(); try{ history.replaceState(null, '', location.pathname); }catch(e){} };
+
+    queuePhotos();
+  }
+
+  /* ---------- foto: dimuat satu per satu, dengan cache ---------- */
+  let photoQueue = [], photoBusy = false;
+  function queuePhotos(){
+    document.querySelectorAll('.photos[data-log]').forEach(box => {
+      const id = box.dataset.log;
+      if (photoCache[id]) { paintPhotos(box, photoCache[id]); return; }
+      if (photoState[id] === 'loading') return;
+      photoState[id] = 'loading';
+      photoQueue.push(id);
+    });
+    pumpPhotos();
+  }
+  async function pumpPhotos(){
+    if (photoBusy) return;
+    photoBusy = true;
+    while (photoQueue.length){
+      const id = photoQueue.shift();
+      try{
+        const r = await api({action:'fotoLog', t: kode, logId: id});
+        if (!r.ok) throw new Error(r.error);
+        photoCache[id] = r.fotos.map(f => f.data);
+        photoState[id] = 'done';
+      }catch(e){ photoState[id] = 'error'; }
+      const box = document.querySelector('.photos[data-log="' + id + '"]');
+      if (box){
+        if (photoCache[id]) paintPhotos(box, photoCache[id]);
+        else box.innerHTML = '<button class="link" type="button">Foto gagal dimuat. Coba lagi</button>', box.firstChild.onclick = () => { photoState[id] = ''; queuePhotos(); box.innerHTML = '<div class="ph loading"></div>'; };
+      }
+    }
+    photoBusy = false;
+  }
+  function paintPhotos(box, list){
+    box.innerHTML = '';
+    list.forEach(src => {
+      const w = document.createElement('div'); w.className = 'ph';
+      const im = document.createElement('img'); im.src = src; im.alt = 'Foto progres'; im.loading = 'lazy';
+      im.onclick = () => { $('lbImg').src = src; $('lightbox').classList.add('show'); };
+      w.appendChild(im); box.appendChild(w);
+    });
+  }
+  $('lightbox').addEventListener('click', e => { if (e.target.id !== 'lbImg') $('lightbox').classList.remove('show'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lightbox').classList.remove('show'); });
+
+  /* ---------- refresh otomatis (hanya saat tab terlihat) ---------- */
+  function startTimer(){ stopTimer(); timer = setInterval(() => { if (document.visibilityState === 'visible' && kode) load(kode, {silent:true}); }, REFRESH_MS); }
+  function stopTimer(){ if (timer){ clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && kode) load(kode, {silent:true}); });
+
+  /* ---------- mulai ---------- */
+  const first = readCodeFromUrl();
+  if (first){ $('kodeInput').value = first.toUpperCase(); load(first); }
+})();
+</script>
+</body>
+</html>

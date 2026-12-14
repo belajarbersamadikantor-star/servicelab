@@ -1,0 +1,3134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B4F71">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Servis Lab">
+<title>Servis Alat Lab — RuangLab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --marine:#0B4F71;
+    --marine-dark:#083A54;
+    --teal:#1C8C9C;
+    --paper:#FBFAF7;
+    --ink:#1F2626;
+    --slate:#6B7A80;
+    --amber:#D98E04;
+    --line:#D9D3C4;
+    --ok:#1C8C4A;
+    --danger:#B34237;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .app{max-width:920px;margin:0 auto;padding:20px 16px 60px;}
+
+  /* header / brand */
+  .brand{
+    display:flex;align-items:center;gap:16px;
+    padding:16px 22px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin-bottom:18px;
+  }
+  .brand-logo{height:34px;width:auto;flex:none;}
+  .brand-text{flex:1;}
+  .brand-addr{margin:0;font-size:11.5px;color:var(--slate);line-height:1.5;}
+  .brand-mark-rmn{height:50px;width:auto;flex:none;}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--line);}
+  .tab-btn{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;font-size:13.5px;
+    background:none;border:none;cursor:pointer;
+    padding:10px 16px;color:var(--slate);
+    border-bottom:3px solid transparent;
+    margin-bottom:-2px;
+  }
+  .tab-btn.active{color:var(--marine);border-bottom-color:var(--teal);}
+
+  /* form sheet */
+  .sheet{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    position:relative;
+    overflow:hidden;
+  }
+  .sheet::before{
+    content:"";
+    position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:repeating-linear-gradient(180deg,var(--teal) 0 8px, transparent 8px 16px);
+    opacity:.55;
+  }
+  .sheet-inner{padding:26px 26px 30px 32px;}
+
+  .serial{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;color:var(--slate);
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:18px;
+  }
+  .serial input{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;color:var(--marine-dark);
+    border:1px dashed var(--line);
+    background:#FAF8F2;
+    border-radius:6px;padding:5px 8px;
+    width:210px;
+  }
+
+  h2.section-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--teal);margin:26px 0 10px;
+  }
+  h2.section-title:first-of-type{margin-top:0;}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:640px){.row{grid-template-columns:1fr;}}
+
+  .ledger-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table.ledger{min-width:760px;}
+
+  @media (max-width:640px){
+    .app{padding:14px 10px 50px;}
+    .sheet-inner{padding:18px 16px 22px 20px;}
+    .brand{flex-wrap:wrap;padding:14px 16px;gap:10px;}
+    .brand-text{min-width:0;flex-basis:100%;order:3;}
+    .brand-mark-rmn{height:38px;margin-left:auto;}
+    .brand-logo{height:28px;}
+    h2.section-title{font-size:12px;}
+    .foto-grid{grid-template-columns:1fr;}
+    .tab-btn{padding:10px 10px;font-size:12.5px;}
+    .actions{flex-direction:column;}
+    .actions .btn{width:100%;}
+  }
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;font-size:12.5px;font-weight:600;
+    color:var(--slate);margin-bottom:5px;
+  }
+  .field label .req{color:var(--danger);}
+  .field input[type=text],
+  .field input[type=date],
+  .field input[type=number],
+  .field select,
+  .field textarea{
+    width:100%;padding:9px 11px;
+    border:1px solid var(--line);border-radius:7px;
+    font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);
+    background:#fff;
+  }
+  .field textarea{resize:vertical;min-height:56px;}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:2px solid var(--teal);outline-offset:1px;
+  }
+
+  .sig-box{
+    border:1px solid var(--line);border-radius:8px;
+    background:#FCFBF7;padding:10px;
+  }
+  .sig-box canvas{
+    width:100%;height:140px;
+    border-bottom:1px dashed var(--slate);
+    touch-action:none;cursor:crosshair;
+    background:#fff;border-radius:4px;
+  }
+  .sig-tools{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .sig-name-label{font-size:12px;color:var(--slate);text-align:center;margin-top:6px;}
+  .link-btn{
+    background:none;border:none;color:var(--teal);font-size:12px;
+    cursor:pointer;font-weight:600;padding:0;
+  }
+
+  .foto-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .foto-slot{
+    border:1.5px dashed var(--line);border-radius:8px;
+    padding:10px;text-align:center;background:#FCFBF7;
+  }
+  .foto-slot img{max-width:100%;max-height:130px;border-radius:5px;margin-top:8px;}
+  .foto-slot input[type=file]{font-size:12px;}
+
+  .foto-dyn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;}
+  @media (max-width:640px){ .foto-dyn-grid{grid-template-columns:repeat(2,1fr);} }
+  .foto-thumb{
+    position:relative;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;
+    background:#FCFBF7;aspect-ratio:1/1;
+  }
+  .foto-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .foto-thumb .del-foto{
+    position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;
+    background:rgba(20,20,20,0.62);color:#fff;border:none;cursor:pointer;
+    font-size:14px;line-height:1;font-weight:700;
+  }
+  .foto-add-tile{
+    border:1.5px dashed var(--line);border-radius:8px;background:#FCFBF7;
+    aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--marine);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;
+    gap:4px;
+  }
+  .foto-add-tile.disabled{opacity:0.4;cursor:not-allowed;}
+  .foto-add-tile .plus{font-size:26px;line-height:1;font-weight:400;}
+
+  .actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;}
+  .btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;
+    padding:11px 20px;border-radius:8px;border:none;cursor:pointer;
+  }
+  .btn-primary{background:var(--marine);color:#fff;}
+  .btn-primary:hover{background:var(--marine-dark);}
+  .btn-ghost{background:none;color:var(--slate);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--slate);}
+
+  .hint{font-size:12px;color:var(--slate);margin-top:6px;}
+  .status-msg{
+    font-size:13px;padding:9px 12px;border-radius:7px;margin-top:14px;display:none;
+  }
+  .status-msg.ok{display:block;background:#E9F6EE;color:var(--ok);}
+  .status-msg.err{display:block;background:#FBEAE8;color:var(--danger);}
+
+  /* riwayat / spreadsheet */
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+  .toolbar .count{font-size:12.5px;color:var(--slate);}
+  table.ledger{
+    width:100%;border-collapse:collapse;background:#fff;
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;
+    font-size:12.5px;
+  }
+  table.ledger th{
+    background:var(--marine);color:#fff;text-align:left;
+    padding:9px 10px;font-family:'Space Grotesk',sans-serif;font-weight:600;
+    white-space:nowrap;
+  }
+  table.ledger td{
+    padding:8px 10px;border-top:1px solid var(--line);vertical-align:top;
+  }
+  table.ledger tr:nth-child(even) td{background:#FAF8F2;}
+  .no-mono{font-family:'IBM Plex Mono',monospace;color:var(--marine-dark);}
+  .row-actions{display:flex;gap:8px;}
+  .row-actions button{
+    font-size:11.5px;font-weight:600;border:none;background:none;cursor:pointer;
+    color:var(--teal);padding:0;
+  }
+  .row-actions button.del{color:var(--danger);}
+  /* kolom Aksi dibuat sticky di sisi kanan supaya Edit/Hapus/Unduh selalu
+     terjangkau tanpa perlu scroll horizontal saat tabel riwayat lebar
+     (jumlah kolom banyak, mis. tabel Inspeksi/Service Report) */
+  table.ledger th.col-actions, table.ledger td.row-actions{
+    position:sticky; right:0; z-index:1;
+    box-shadow:-6px 0 6px -6px rgba(0,0,0,0.18);
+  }
+  table.ledger th.col-actions{background:var(--marine);}
+  table.ledger td.row-actions{background:#fff;}
+  table.ledger tr:nth-child(even) td.row-actions{background:#FAF8F2;}
+  .empty-state{
+    text-align:center;padding:40px 20px;color:var(--slate);font-size:13.5px;
+    border:1px dashed var(--line);border-radius:8px;background:#fff;
+  }
+  .shared-note{font-size:11.5px;color:var(--slate);margin-top:8px;}
+
+  /* modal */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(11,79,113,.35);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{
+    background:#fff;border-radius:10px;max-width:380px;width:100%;
+    padding:24px;text-align:center;
+  }
+  .modal h3{font-family:'Space Grotesk',sans-serif;margin:0 0 8px;color:var(--marine);}
+  .modal p{font-size:13.5px;color:var(--slate);margin:0 0 18px;}
+  .modal .btn{width:100%;margin-bottom:8px;}
+
+  /* mode switch (Tanda Terima <-> Inspeksi) */
+  .mode-switch{
+    display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;
+  }
+  .mode-btn{
+    flex:1;min-width:200px;
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;
+    padding:11px 14px;border-radius:9px;border:1.5px solid var(--line);
+    background:#fff;color:var(--slate);cursor:pointer;text-align:center;
+  }
+  .mode-btn.active{
+    background:var(--marine);border-color:var(--marine);color:#fff;
+  }
+  @media (max-width:640px){ .mode-btn{min-width:0;} }
+
+  /* editable item tables (Pemeriksaan / Maintenance / Media & Sparepart) */
+  .item-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:6px;}
+  table.item-table{
+    width:100%;min-width:560px;border-collapse:collapse;background:#fff;
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px;
+  }
+  table.item-table th{
+    background:var(--marine);color:#fff;text-align:left;padding:7px 8px;
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;white-space:nowrap;
+  }
+  table.item-table td{
+    padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle;
+  }
+  table.item-table tr:nth-child(even) td{background:#FAF8F2;}
+  table.item-table td.item-no{width:30px;text-align:center;color:var(--slate);font-family:'IBM Plex Mono',monospace;font-size:14px;}
+  table.item-table td.item-radio{width:52px;text-align:center;}
+  table.item-table td.item-radio input{width:16px;height:16px;}
+  .mini-input{
+    width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;
+    font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);background:#fff;
+  }
+  .mini-input:focus{outline:2px solid var(--teal);outline-offset:1px;}
+  select.mini-input{padding:6px 6px;}
+
+  .media-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center;}
+  @media (max-width:640px){ .media-row{grid-template-columns:1fr;} }
+  .media-row .del-row{
+    background:none;border:1px solid var(--line);border-radius:6px;color:var(--danger);
+    cursor:pointer;font-size:12px;padding:6px 10px;font-weight:600;
+  }
+
+  .pelengkap-grid{display:grid;grid-template-columns:110px 1fr 1fr 1.4fr;gap:8px;align-items:center;margin-bottom:8px;}
+  @media (max-width:640px){ .pelengkap-grid{grid-template-columns:1fr;} }
+  .pelengkap-grid .jenis-label{font-size:12.5px;font-weight:600;color:var(--marine-dark);}
+
+  .del-row-mini{
+    background:none;border:1px solid var(--line);border-radius:6px;color:var(--danger);
+    cursor:pointer;font-size:11px;width:24px;height:24px;line-height:1;font-weight:700;
+  }
+  table.item-table td.item-radio.aksi-col{width:34px;}
+
+  /* =====================================================================
+     SERVIS ALAT LAB — tambahan gaya (login, dashboard, tiket, dokumen)
+     ===================================================================== */
+  :root{ --teal-soft:#E8F4F6; --amber-soft:#FDF5E6; --ok-soft:#E9F6EE; --danger-soft:#FBEAE8; }
+  [hidden]{display:none !important;}
+  html{-webkit-text-size-adjust:100%;}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+  button{font-family:inherit;}
+
+  /* login */
+  .login-wrap{max-width:420px;margin:6vh auto 0;}
+  .login-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 24px;}
+  .login-card h1{font-family:'Space Grotesk',sans-serif;font-size:21px;margin:0 0 4px;color:var(--marine);}
+  .login-card p.sub{margin:0 0 18px;font-size:13px;color:var(--slate);}
+  .login-card input{width:100%;padding:13px 14px;font-size:18px;letter-spacing:.2em;text-align:center;border:1.5px solid var(--line);border-radius:10px;font-family:'IBM Plex Mono',monospace;}
+  .login-card input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  .login-card .btn{width:100%;margin-top:12px;padding:13px;}
+
+  /* topbar + navigasi */
+  .topbar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;}
+  .topbar img.tb-logo{height:26px;width:auto;flex:none;}
+  .topbar .tb-title{flex:1;min-width:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;color:var(--marine);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-chip{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--slate);flex:none;}
+  .user-chip b{color:var(--ink);font-weight:600;}
+  .role-pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--teal-soft);color:var(--marine-dark);}
+  .role-pill.admin{background:var(--amber-soft);color:#7A5200;}
+  .navwrap{position:sticky;top:0;z-index:20;background:var(--paper);padding-top:2px;margin:0 -2px 14px;}
+  .navwrap .tabs{margin-bottom:0;}
+  .navwrap .tab-btn{flex:1;text-align:center;}
+  @media (max-width:520px){ .user-chip .nm{display:none;} .topbar .tb-title{font-size:13px;} }
+
+  /* tombol tambahan */
+  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:7px;}
+  .btn-lg{padding:14px 22px;font-size:15.5px;border-radius:10px;}
+  .btn-ok{background:var(--ok);color:#fff;}
+  .btn-danger{background:#fff;color:var(--danger);border:1px solid var(--danger);}
+  .btn:disabled{opacity:.6;cursor:default;}
+  a.btn{text-decoration:none;display:inline-block;text-align:center;}
+
+  /* dashboard */
+  .dash-actions{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  .dash-actions .btn-primary{flex:1;min-width:200px;}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+  @media (max-width:560px){ .stat-grid{grid-template-columns:repeat(2,1fr);} }
+  .stat{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;}
+  .stat .n{display:block;font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--marine);line-height:1.1;}
+  .stat .l{display:block;font-size:12px;color:var(--slate);margin-top:2px;}
+  .stat.active{border-color:var(--teal);background:var(--teal-soft);}
+  .searchbar{margin-bottom:10px;}
+  .searchbar input{width:100%;padding:12px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-family:'Inter',sans-serif;}
+  .searchbar input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  .list-note{font-size:12.5px;color:var(--slate);margin:0 0 10px;}
+
+  .tcard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:9px;cursor:pointer;font:inherit;color:inherit;}
+  .tcard:active{background:#F7F5EE;}
+  .tc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;}
+  .tc-kode{font-size:12px;color:var(--slate);}
+  .tc-alat{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15.5px;color:var(--ink);word-break:break-word;}
+  .tc-cust{font-size:13px;color:var(--slate);margin-top:1px;word-break:break-word;}
+  .tc-meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font-size:12px;color:var(--slate);align-items:center;}
+  .chip{display:inline-block;padding:2px 8px;border-radius:7px;font-size:11.5px;font-weight:600;background:var(--amber-soft);color:#7A5200;}
+  .chip.stale{background:var(--danger-soft);color:var(--danger);}
+  .chip.new{background:var(--teal-soft);color:var(--marine-dark);}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:600;font-size:12px;background:var(--teal-soft);color:var(--marine-dark);white-space:nowrap;}
+  .badge.b-selesai{background:var(--amber-soft);color:#7A5200;}
+  .badge.b-done{background:var(--ok-soft);color:var(--ok);}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+  .panel.admin{border-color:#E6C77A;background:#FFFCF3;}
+  .panel h3{font-family:'Space Grotesk',sans-serif;font-size:14px;margin:0 0 10px;color:var(--marine);}
+  .contact-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #EFE6CB;flex-wrap:wrap;}
+  .contact-item:first-of-type{border-top:none;}
+  .contact-item .ci-main{min-width:0;flex:1 1 180px;}
+  .contact-item .ci-main b{display:block;font-size:13.5px;word-break:break-word;}
+  .contact-item .ci-main span{font-size:12px;color:var(--slate);word-break:break-word;}
+  .contact-item .ci-btns{display:flex;gap:6px;flex-wrap:wrap;}
+
+  /* detail tiket */
+  .back-link{background:none;border:none;color:var(--marine);font-weight:600;font-size:13.5px;cursor:pointer;padding:4px 0 10px;}
+  .td-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;}
+  .td-head .alat{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;margin:3px 0;word-break:break-word;}
+  .td-head .kode{font-size:12.5px;color:var(--slate);}
+  .qr-mini{width:104px;height:104px;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;}
+  .qr-mini svg,.qr-box svg{display:block;width:100%;height:100%;}
+  .td-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+  .td-grid label{display:block;font-size:11.5px;color:var(--slate);}
+  .td-grid span{font-size:14px;font-weight:500;word-break:break-word;}
+  @media (max-width:480px){ .td-grid{grid-template-columns:1fr;} .qr-mini{width:88px;height:88px;} }
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .btn-row .btn{flex:1 1 auto;}
+  .link-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;}
+
+  .doc-line{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap;}
+  .doc-line:first-of-type{border-top:none;}
+  .doc-line .dl-main{min-width:0;flex:1 1 200px;}
+  .doc-line .dl-main b{font-size:13.5px;}
+  .doc-line .dl-main span{display:block;font-size:12px;color:var(--slate);}
+  .doc-type{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:#EEF1F2;color:var(--slate);margin-right:6px;}
+  .doc-type.tt-masuk{background:var(--teal-soft);color:var(--marine-dark);}
+  .doc-type.tt-keluar{background:var(--ok-soft);color:var(--ok);}
+  .doc-type.srv{background:var(--amber-soft);color:#7A5200;}
+
+  .tl{position:relative;padding-left:22px;margin-top:4px;}
+  .tl::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  .tl-item{position:relative;padding-bottom:16px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{content:'';position:absolute;left:-22px;top:5px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--teal);}
+  .tl-item.first::before{border-color:var(--marine);background:var(--marine);}
+  .tl-item.internal::before{border-color:var(--amber);}
+  .tl-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;}
+  .tl-title{font-weight:600;font-size:14px;}
+  .tl-time{font-size:12px;color:var(--slate);}
+  .tl-note{font-size:14px;margin-top:3px;white-space:pre-wrap;word-break:break-word;}
+  .tl-by{font-size:12px;color:var(--slate);margin-top:3px;}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px;margin-top:9px;}
+  .photos .ph{aspect-ratio:4/3;border-radius:7px;background:#EEEAE0;overflow:hidden;border:1px solid var(--line);}
+  .photos .ph.loading{animation:pulse 1.2s ease-in-out infinite;}
+  .photos img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;}
+  @keyframes pulse{50%{opacity:.55;}}
+
+  /* form progres */
+  .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:520px){ .pf-grid{grid-template-columns:1fr;} }
+  .field select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font-size:14px;background:#fff;font-family:'Inter',sans-serif;}
+  .field input[type=tel]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font-size:14px;}
+  .check-line{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0 4px;}
+  .check-line input{margin-top:3px;}
+
+  /* bar konteks form + modal sukses */
+  .ctx-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--teal-soft);border:1px solid #BFE0E5;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;flex-wrap:wrap;}
+  .ctx-bar b{color:var(--marine-dark);}
+  .modal{max-height:92vh;overflow:auto;}
+  .qr-box{width:200px;height:200px;margin:4px auto 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;}
+  .kode-big{font-size:22px;font-weight:600;letter-spacing:.06em;color:var(--marine);margin:0 0 4px;}
+  .modal .modal-note{font-size:12px;color:var(--slate);margin:0 0 14px;}
+  .modal .field{text-align:left;}
+  .modal .btn-row .btn{margin-bottom:0;}
+
+  /* daftar dokumen */
+  .filter-row{display:flex;gap:8px;margin-bottom:10px;}
+  .filter-row select{padding:11px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;max-width:48%;}
+  .filter-row input{flex:1;min-width:0;padding:11px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;}
+
+  /* toast & lightbox */
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1F2626;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;z-index:90;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.25);}
+  .toast.err{background:var(--danger);}
+  .toast.ok{background:var(--ok);}
+  .lightbox{position:fixed;inset:0;background:rgba(8,20,28,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:80;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:100%;max-height:88vh;border-radius:8px;}
+  .lightbox button{position:absolute;top:12px;right:12px;background:#fff;border:none;border-radius:999px;width:40px;height:40px;font-size:22px;cursor:pointer;}
+  .skeleton{height:14px;border-radius:6px;background:#EEEAE0;margin:10px 0;animation:pulse 1.2s ease-in-out infinite;}
+  .inline-err{background:var(--danger-soft);color:var(--danger);border-radius:10px;padding:12px 14px;font-size:13.5px;margin-bottom:12px;}
+  .inline-err button{margin-left:8px;}
+  .cfg-warn{background:var(--danger-soft);color:var(--danger);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="cfg-warn" id="cfgWarn" hidden>Aplikasi belum terhubung ke server. Isi SCRIPT_URL di index.html dengan URL Web App Apps Script.</div>
+
+  <!-- ===================== LOGIN ===================== -->
+  <div id="loginView" hidden>
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo-ruanglab-sm.png" alt="RuangLab">
+      <div class="brand-text">
+        <p class="brand-addr">Maguwoharjo, Sleman, Yogyakarta</p>
+        <p class="brand-addr">Phone. 0857-4366-1020 | http://www.ruanglab.com/</p>
+      </div>
+      <img class="brand-mark-rmn" src="assets/logo-rmn-sm.png" alt="PT. Rumah Mulya Nusantara">
+    </div>
+    <div class="login-wrap">
+      <form class="login-card" id="loginForm" autocomplete="off">
+        <h1>Servis Alat Lab</h1>
+        <p class="sub">Masukkan PIN Anda untuk masuk.</p>
+        <input type="password" id="loginPin" aria-label="PIN" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32">
+        <div class="status-msg" id="loginMsg"></div>
+        <button class="btn btn-primary" id="loginBtn" type="submit">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== APLIKASI ===================== -->
+  <div id="appView" hidden>
+
+    <div class="topbar">
+      <img class="tb-logo" src="assets/logo-ruanglab-sm.png" alt="RuangLab">
+      <div class="tb-title">Servis Alat Lab</div>
+      <div class="user-chip">
+        <span class="nm"><b id="userName"></b></span>
+        <span class="role-pill" id="userRole"></span>
+        <button class="link-btn" id="btnLogout" type="button">Keluar</button>
+      </div>
+    </div>
+
+    <div class="navwrap">
+      <div class="tabs" id="mainNav">
+        <button class="tab-btn active" data-view="dashboard" type="button">Dashboard</button>
+        <button class="tab-btn" data-view="form" type="button">Buat Dokumen</button>
+        <button class="tab-btn" data-view="docs" type="button">Dokumen</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="view-dashboard">
+      <div class="dash-actions">
+        <button class="btn btn-primary btn-lg" id="btnNewTT" type="button">+ Tanda Terima Baru</button>
+        <button class="btn btn-ghost" id="btnRefreshDash" type="button">Muat ulang</button>
+      </div>
+      <div id="dashError"></div>
+      <div class="panel admin admin-only" id="contactPanel" hidden></div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="searchbar"><input type="search" id="dashSearch" placeholder="Cari alat, customer, no. seri, atau kode tiket" autocomplete="off"></div>
+      <p class="list-note" id="listNote"></p>
+      <div id="ticketList"><div class="skeleton" style="width:70%"></div><div class="skeleton"></div><div class="skeleton" style="width:50%"></div></div>
+      <p class="shared-note admin-only" id="adminTools" hidden><button class="link-btn" id="btnLabels" type="button">Atur daftar label tahap</button></p>
+    </div>
+
+    <!-- DETAIL TIKET -->
+    <div id="view-ticket" hidden>
+      <button class="back-link" id="btnBackDash" type="button">← Kembali ke dashboard</button>
+      <div id="ticketDetail"></div>
+    </div>
+
+    <!-- FORM -->
+    <div id="view-form" hidden>
+      <div class="ctx-bar" id="ctxBar" hidden></div>
+      <div class="mode-switch" id="modeSwitch">
+        <button class="mode-btn active" data-mode="serah" type="button">Tanda Terima</button>
+        <button class="mode-btn" data-mode="maintenance" type="button">Inspeksi/Service Report</button>
+      </div>
+      <div class="sheet">
+        <div class="sheet-inner">
+        <div id="fields-serah">
+        <div class="serial">
+          No. Surat
+          <input type="text" id="f-noSurat" />
+          <button class="link-btn" id="regenNo" type="button">Buat ulang otomatis</button>
+        </div>
+
+        <h2 class="section-title">Jenis & Pihak</h2>
+        <div class="field">
+          <label>Jenis Transaksi <span class="req">*</span></label>
+          <select id="f-jenis">
+            <option value="masuk">Alat Masuk (Diterima untuk Servis)</option>
+            <option value="keluar">Alat Keluar (Selesai Servis)</option>
+          </select>
+          <p class="hint" id="f-keluar-hint" hidden>Untuk alat yang sudah punya tiket, gunakan tombol "Kembalikan alat" di halaman tiket agar status tiket ikut diperbarui otomatis.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Telah diterima dari <span class="req">*</span></label>
+            <input type="text" id="f-dari" placeholder="cth. Lab Farmasi UII">
+          </div>
+          <div class="field">
+            <label>Kepada <span class="req">*</span></label>
+            <input type="text" id="f-kepada" placeholder="cth. PT. Rumah Mulya Nusantara">
+          </div>
+        </div>
+
+        <div class="field" id="f-kontak-wrap">
+          <label>No. HP/WA customer (opsional)</label>
+          <input type="tel" id="f-kontak" inputmode="tel" placeholder="cth. 0812xxxxxxxx">
+          <p class="hint">Dipakai admin kantor untuk menghubungi customer. Tidak tampil di halaman tracking.</p>
+        </div>
+
+        <h2 class="section-title">Detail Barang</h2>
+        <div class="item-table-scroll">
+          <table class="item-table">
+            <thead><tr><th>No</th><th>Nama Barang</th><th>Jumlah</th><th>Keterangan</th><th></th></tr></thead>
+            <tbody id="barang-body"></tbody>
+          </table>
+        </div>
+        <button class="link-btn" id="btnAddBarang" type="button">+ Tambah barang</button>
+        <p class="hint">Keterangan di sini untuk kondisi rusak/trouble per barang (opsional). Baris kosong akan diabaikan saat disimpan.</p>
+
+        <div class="field">
+          <label>Keterangan</label>
+          <select class="mini-input" id="f-keteranganTemplate" style="max-width:100%;margin-bottom:8px;">
+            <option value="">- pilih template -</option>
+            <option value="Alat akan dibawa ke workshop untuk diservice.">Alat Masuk — akan dibawa ke workshop untuk diservice</option>
+            <option value="Alat sudah selesai diservice.">Alat Keluar — sudah selesai diservice</option>
+          </select>
+          <textarea id="f-keterangan" placeholder="Pilih template di atas lalu edit sesuai kebutuhan, atau ketik manual"></textarea>
+        </div>
+        <div class="field" style="max-width:220px;">
+          <label>Tanggal <span class="req">*</span></label>
+          <input type="date" id="f-tanggal">
+        </div>
+
+        <h2 class="section-title">Tanda Tangan</h2>
+        <div class="row">
+          <div class="field">
+            <label>Pemberi</label>
+            <input type="text" id="f-pemberiNama" placeholder="Nama pemberi" style="margin-bottom:8px;">
+            <div class="sig-box">
+              <canvas id="sig-pemberi"></canvas>
+              <div class="sig-tools">
+                <span class="sig-name-label">Tanda tangan pemberi</span>
+                <button class="link-btn" type="button" data-clear="sig-pemberi">Hapus</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Penerima</label>
+            <input type="text" id="f-penerimaNama" placeholder="Nama penerima" style="margin-bottom:8px;">
+            <div class="sig-box">
+              <canvas id="sig-penerima"></canvas>
+              <div class="sig-tools">
+                <span class="sig-name-label">Tanda tangan penerima</span>
+                <button class="link-btn" type="button" data-clear="sig-penerima">Hapus</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Dokumentasi (opsional, maks. 6 foto)</h2>
+        <div class="foto-dyn-grid" id="foto-list"></div>
+        <input type="file" accept="image/*" multiple id="f-foto-input" style="display:none;">
+        <p class="hint" id="foto-hint"></p>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btnSubmit">Simpan & Buat PDF</button>
+          <button class="btn btn-ghost" id="btnReset" type="button">Bersihkan Formulir</button>
+        </div>
+        <div class="status-msg" id="statusMsg"></div>
+        </div><!-- /fields-serah -->
+
+        <div id="fields-maintenance" style="display:none;">
+
+          <div class="field" style="margin-bottom:14px;">
+            <label>Jenis Form <span class="req">*</span></label>
+            <div style="display:flex;gap:20px;align-items:center;margin-top:4px;">
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;">
+                <input type="radio" name="mf-jenis" id="mf-jenis-inspeksi" value="Inspeksi" checked> Inspeksi
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;">
+                <input type="radio" name="mf-jenis" id="mf-jenis-service" value="Service Report"> Service Report
+              </label>
+            </div>
+          </div>
+
+          <div class="serial">
+            No. Dokumen
+            <input type="text" id="mf-noDokumen" />
+            <button class="link-btn" id="regenNoM" type="button">Buat ulang otomatis</button>
+          </div>
+
+          <h2 class="section-title" style="margin-top:0;">Info Alat</h2>
+          <div class="row">
+            <div class="field">
+              <label>Nama Alat <span class="req">*</span></label>
+              <input type="text" id="mf-namaAlat" placeholder="cth. PCR Workstation">
+            </div>
+            <div class="field">
+              <label>Merk/Type</label>
+              <input type="text" id="mf-merkType" placeholder="cth. Biobase / BYKG-II">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Lokasi <span class="req">*</span></label>
+              <input type="text" id="mf-lokasi" placeholder="cth. Fakultas Perikanan UGM">
+            </div>
+            <div class="field">
+              <label>No. Seri</label>
+              <input type="text" id="mf-noSeri">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>No. Inventaris</label>
+              <input type="text" id="mf-noInventaris">
+            </div>
+            <div class="field" style="max-width:220px;">
+              <label>Tanggal <span class="req">*</span></label>
+              <input type="date" id="mf-tanggal">
+            </div>
+          </div>
+
+          <h2 class="section-title">Kondisi Lingkungan</h2>
+          <div class="row">
+            <div class="field">
+              <label>Nama Ruang</label>
+              <input type="text" id="mf-namaRuang" value="Lab Teknisi">
+            </div>
+            <div class="field">
+              <label>Temperature (˚C)</label>
+              <input type="text" id="mf-temperature" placeholder="cth. 24" value="26">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Kelembaban (%RH)</label>
+              <input type="text" id="mf-kelembaban" placeholder="cth. 55" value="55">
+            </div>
+            <div class="field">
+              <label>Power Phase (phase)</label>
+              <input type="text" id="mf-powerPhase" placeholder="cth. 1 phase" value="1">
+            </div>
+          </div>
+          <div class="field" style="max-width:220px;">
+            <label>Tegangan (V)</label>
+            <input type="text" id="mf-tegangan" placeholder="cth. 220" value="220">
+          </div>
+
+          <h2 class="section-title">Kendala</h2>
+          <div class="field">
+            <label>Catatan kendala (opsional)</label>
+            <textarea id="mf-kendala" placeholder="cth. alat tidak menyala saat start"></textarea>
+          </div>
+
+          <h2 class="section-title">Tindakan Pemeriksaan</h2>
+          <div class="item-table-scroll">
+            <table class="item-table">
+              <thead><tr><th>No</th><th>Item Pemeriksaan</th><th>Baik</th><th>Tidak</th><th></th></tr></thead>
+              <tbody id="pemeriksaan-body"></tbody>
+            </table>
+          </div>
+          <button class="link-btn" id="btnAddPemeriksaan" type="button">+ Tambah item pemeriksaan</button>
+          <p class="hint">Isi nama item lalu tandai kondisinya. Baris kosong akan diabaikan saat disimpan.</p>
+
+          <h2 class="section-title">Tindakan Maintenance</h2>
+          <div class="item-table-scroll">
+            <table class="item-table">
+              <thead><tr><th>No</th><th>Uraian Tindakan</th><th>Dilakukan</th><th>Tidak</th><th>Keterangan</th><th></th></tr></thead>
+              <tbody id="maintenance-body"></tbody>
+            </table>
+          </div>
+          <button class="link-btn" id="btnAddMaintenance" type="button">+ Tambah item maintenance</button>
+
+          <h2 class="section-title">Media &amp; Sparepart</h2>
+          <div id="media-rows"></div>
+          <button class="link-btn" id="btnAddMedia" type="button">+ Tambah item media/sparepart</button>
+
+          <h2 class="section-title">Pelengkap</h2>
+          <div class="pelengkap-grid">
+            <span class="jenis-label">QR Code Label</span>
+            <select class="mini-input" id="mf-qrStatus">
+              <option value="">- status -</option>
+              <option value="ada">Ada</option>
+              <option value="tidak">Tidak</option>
+            </select>
+            <select class="mini-input" id="mf-qrBerlaku">
+              <option value="">- berlaku -</option>
+              <option value="berlaku">Masih Berlaku</option>
+              <option value="tidak-berlaku">Tidak Berlaku</option>
+            </select>
+            <input type="text" class="mini-input" id="mf-qrKet" placeholder="Keterangan (opsional)">
+          </div>
+          <div class="pelengkap-grid">
+            <span class="jenis-label">SOP Alat</span>
+            <select class="mini-input" id="mf-sopStatus">
+              <option value="">- status -</option>
+              <option value="ada">Ada</option>
+              <option value="tidak">Tidak</option>
+            </select>
+            <select class="mini-input" id="mf-sopBerlaku">
+              <option value="">- berlaku -</option>
+              <option value="berlaku">Masih Berlaku</option>
+              <option value="tidak-berlaku">Tidak Berlaku</option>
+            </select>
+            <input type="text" class="mini-input" id="mf-sopKet" placeholder="Keterangan (opsional)">
+          </div>
+
+          <h2 class="section-title">Catatan</h2>
+          <div class="field">
+            <label>Template cepat (opsional)</label>
+            <select class="mini-input" id="mf-catatanTemplate" style="max-width:100%;margin-bottom:8px;">
+              <option value="">- pilih template -</option>
+              <option value="Matikan dan lepaskan sumber listrik setelah penggunaan.">Matikan &amp; lepaskan sumber listrik setelah penggunaan</option>
+              <option value="Bersihkan sisa cairan setelah penggunaan.">Bersihkan sisa cairan setelah penggunaan</option>
+              <option value="Jangan digunakan apabila terdapat kerusakan/abnormalitas.">Jangan digunakan apabila terdapat kerusakan/abnormalitas</option>
+            </select>
+            <textarea id="mf-catatan" placeholder="Pilih template di atas lalu edit sesuai kebutuhan, atau ketik manual"></textarea>
+          </div>
+
+          <div class="field" id="mf-garansi-wrap" style="max-width:220px; display:none;">
+            <label>Garansi (Hari)</label>
+            <input type="text" id="mf-garansi" placeholder="cth. 30">
+          </div>
+
+          <h2 class="section-title">Tanda Tangan</h2>
+          <div class="row">
+            <div class="field">
+              <label>Petugas</label>
+              <input type="text" id="mf-petugasNama" placeholder="Nama petugas" style="margin-bottom:8px;">
+              <div class="sig-box">
+                <canvas id="sig-petugas-m"></canvas>
+                <div class="sig-tools">
+                  <span class="sig-name-label">Tanda tangan petugas</span>
+                  <button class="link-btn" type="button" data-clear="sig-petugas-m">Hapus</button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Pengguna Alat</label>
+              <input type="text" id="mf-penggunaNama" placeholder="Nama pengguna alat" style="margin-bottom:8px;">
+              <div class="sig-box">
+                <canvas id="sig-pengguna-m"></canvas>
+                <div class="sig-tools">
+                  <span class="sig-name-label">Tanda tangan pengguna alat</span>
+                  <button class="link-btn" type="button" data-clear="sig-pengguna-m">Hapus</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="section-title">Dokumentasi (opsional, maks. 6 foto)</h2>
+          <div class="foto-dyn-grid" id="foto-list-m"></div>
+          <input type="file" accept="image/*" multiple id="mf-foto-input" style="display:none;">
+          <p class="hint" id="foto-hint-m"></p>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="btnSubmitM">Simpan & Buat PDF</button>
+            <button class="btn btn-ghost" id="btnResetM" type="button">Bersihkan Formulir</button>
+          </div>
+          <div class="status-msg" id="statusMsgM"></div>
+        </div><!-- /fields-maintenance -->
+        </div>
+      </div>
+    </div>
+
+    <!-- DAFTAR DOKUMEN -->
+    <div id="view-docs" hidden>
+      <div class="filter-row">
+        <input type="search" id="docSearch" placeholder="Cari nomor, alat, atau pihak" autocomplete="off">
+        <select id="docFilter" aria-label="Jenis dokumen">
+          <option value="">Semua</option>
+          <option value="tt">Tanda Terima</option>
+          <option value="ins">Inspeksi</option>
+          <option value="srv">Service Report</option>
+        </select>
+      </div>
+      <div class="toolbar"><span class="count" id="docCount"></span><button class="btn btn-ghost btn-sm" id="btnRefreshDocs" type="button">Muat ulang</button></div>
+      <div id="docList"><div class="skeleton" style="width:70%"></div><div class="skeleton"></div></div>
+    </div>
+
+  </div><!-- /appView -->
+</div>
+
+<!-- modal: dokumen tersimpan (+QR) -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">PDF siap</h3>
+    <p id="modalMsg"></p>
+    <div class="qr-box" id="modalQr" hidden></div>
+    <div class="kode-big mono" id="modalKode" hidden></div>
+    <p class="modal-note" id="modalNote" hidden>Berikan dokumen ini kepada customer. Dengan scan QR atau membuka link, customer dapat memantau progres servis.</p>
+    <button class="btn btn-primary" id="modalDownload" type="button">Unduh PDF</button>
+    <button class="btn btn-ghost" id="modalCopy" type="button" hidden>Salin link tracking</button>
+    <button class="btn btn-ghost" id="modalTicket" type="button" hidden>Lihat tiket</button>
+    <button class="btn btn-ghost" id="modalClose" type="button">Tutup</button>
+  </div>
+</div>
+
+<!-- modal: edit data alat -->
+<div class="modal-bg" id="editTicketBg">
+  <div class="modal" style="text-align:left;max-width:440px;">
+    <h3>Edit data alat</h3>
+    <div class="field"><label>Nama alat <span class="req">*</span></label><input type="text" id="et-namaAlat"></div>
+    <div class="row">
+      <div class="field"><label>Merk/Type</label><input type="text" id="et-merkType"></div>
+      <div class="field"><label>No. seri</label><input type="text" id="et-noSeri"></div>
+    </div>
+    <div class="field"><label>Pemilik / Instansi</label><input type="text" id="et-customer"></div>
+    <div class="field"><label>No. HP/WA customer</label><input type="tel" id="et-kontak" inputmode="tel"></div>
+    <div class="status-msg" id="etMsg"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="etSave" type="button">Simpan</button>
+      <button class="btn btn-ghost" id="etCancel" type="button">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: atur label tahap (admin) -->
+<div class="modal-bg" id="labelsBg">
+  <div class="modal" style="text-align:left;max-width:440px;">
+    <h3>Label tahap</h3>
+    <p style="margin-bottom:10px;">Pilihan label yang muncul saat teknisi memperbarui progres. Satu label per baris. Teknisi tetap boleh mengetik label sendiri.</p>
+    <div class="field"><textarea id="labelsText" rows="9" style="min-height:160px;"></textarea></div>
+    <div class="status-msg" id="labelsMsg"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="labelsSave" type="button">Simpan</button>
+      <button class="btn btn-ghost" id="labelsCancel" type="button">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Foto"><button type="button" id="lbClose" aria-label="Tutup">&times;</button><img id="lbImg" alt="Foto"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch((err) => console.log('SW gagal daftar:', err));
+  });
+}
+</script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script>
+(function(){
+  const { jsPDF } = window.jspdf;
+
+  /* =====================================================================
+     GANTI URL DI BAWAH INI dengan URL Web App Google Apps Script
+     (deployment BARU, bukan yang dipakai aplikasi lama).
+     ===================================================================== */
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw1H0-SdlVnO3LmkZO0LQs0lEuozYEEkujsjMr1HPO1-kTREVKG6s1E2Q9ecAY4-lWRyQ/exec';
+
+  const SESSION_KEY = 'servislab_session_v1';
+  const $ = id => document.getElementById(id);
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function uid(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  /* ---------- sesi & panggilan ke server ---------- */
+  let session = null; // {token, expiresAt, user:{nama,role}, labels:[], phases:[]}
+  const isAdmin = () => !!session && session.user.role === 'Admin';
+
+  async function api(action, payload){
+    const body = Object.assign({action: action}, payload || {});
+    if(session) body.token = session.token;
+    const ctrl = new AbortController();
+    const to = setTimeout(()=> ctrl.abort(), 90000);
+    let res;
+    try{
+      res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'}, // tanpa preflight CORS di Apps Script
+        body: JSON.stringify(body),
+        signal: ctrl.signal
+      });
+    }catch(e){
+      throw new Error(e.name === 'AbortError'
+        ? 'Server terlalu lama merespons. Periksa sinyal lalu coba lagi.'
+        : 'Tidak bisa terhubung ke server. Periksa sinyal internet lalu coba lagi.');
+    }finally{ clearTimeout(to); }
+    let json;
+    try{ json = await res.json(); }catch(e){ throw new Error('Balasan server tidak dikenali. Coba lagi.'); }
+    if(json && json.code === 'AUTH'){
+      endSession('Sesi berakhir, silakan masuk lagi.');
+      throw new Error(json.error || 'Sesi berakhir.');
+    }
+    if(!json || !json.ok) throw new Error((json && json.error) || 'Terjadi kesalahan di server.');
+    return json;
+  }
+
+  /* ---------- logo untuk PDF (dimuat dari file, bukan di-embed) ---------- */
+  let LOGO_RUANGLAB_DATA = '';
+  let LOGO_RMN_DATA = '';
+  function blobToDataUrl(b){
+    return new Promise((resolve, reject)=>{
+      const r = new FileReader();
+      r.onload = ()=> resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(b);
+    });
+  }
+  const logosReady = Promise.all([
+    fetch('assets/logo-ruanglab.png').then(r=>r.blob()).then(blobToDataUrl).then(d=>{ LOGO_RUANGLAB_DATA = d; }),
+    fetch('assets/logo-rmn.png').then(r=>r.blob()).then(blobToDataUrl).then(d=>{ LOGO_RMN_DATA = d; })
+  ]).catch(()=>{ /* PDF tetap jadi tanpa logo */ });
+
+  /* ---------- QR code (pustaka lokal assets/vendor/qrcode.js) ---------- */
+  function trackUrl(kode){ return new URL('tracking.html?t=' + encodeURIComponent(kode), location.href).href; }
+  function qrMatrix(text){
+    const q = qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    return {n: q.getModuleCount(), dark: (r, c)=> q.isDark(r, c)};
+  }
+  function qrSvg(text){
+    const m = qrMatrix(text), quiet = 2, size = m.n + quiet * 2;
+    let p = '';
+    for(let r = 0; r < m.n; r++) for(let c = 0; c < m.n; c++){
+      if(m.dark(r, c)) p += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" shape-rendering="crispEdges" role="img" aria-label="QR code tracking">' +
+      '<rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + p + '" fill="#000"/></svg>';
+  }
+  function drawQrPdf(doc, text, x, y, size){
+    const m = qrMatrix(text), quiet = 2, cell = size / (m.n + quiet * 2);
+    doc.setFillColor(255, 255, 255);
+    doc.rect(x, y, size, size, 'F');
+    doc.setFillColor(0, 0, 0);
+    for(let r = 0; r < m.n; r++) for(let c = 0; c < m.n; c++){
+      if(m.dark(r, c)) doc.rect(x + (c + quiet) * cell, y + (r + quiet) * cell, cell + 0.02, cell + 0.02, 'F');
+    }
+  }
+
+  /* ---------- mode form (Tanda Terima <-> Inspeksi/Service Report) ---------- */
+  let currentMode = 'serah';
+  const MODE_FIELDS = {serah:'fields-serah', maintenance:'fields-maintenance'};
+
+  function resizeMaintenanceSigs(){
+    ['sig-petugas-m', 'sig-pengguna-m'].forEach(id=>{
+      const c = $(id);
+      if(c && c._resizeSig) c._resizeSig();
+    });
+  }
+  function resizeAllSigs(){
+    ['sig-pemberi', 'sig-penerima', 'sig-petugas-m', 'sig-pengguna-m'].forEach(id=>{
+      const c = $(id);
+      if(c && c._resizeSig) c._resizeSig();
+    });
+  }
+
+  function setMode(m){
+    currentMode = m;
+    document.querySelectorAll('.mode-btn').forEach(b=> b.classList.toggle('active', b.dataset.mode === m));
+    Object.keys(MODE_FIELDS).forEach(k=>{ $(MODE_FIELDS[k]).style.display = (k === m) ? '' : 'none'; });
+    resizeAllSigs();
+    if(typeof updateTTUI === 'function') updateTTUI();
+  }
+  document.querySelectorAll('.mode-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      setMode(btn.dataset.mode);
+      if(m_isBlank()) offerDraft(btn.dataset.mode);
+    });
+  });
+  function m_isBlank(){ return !formCtx && !editingIdSerah && !editingIdMaintenance; }
+
+  /* ---------- auto-fill based on Jenis Transaksi ---------- */
+  const RMN_NAME = 'PT. Rumah Mulya Nusantara';
+  const KETERANGAN_KELUAR_DEFAULT = 'Alat sudah selesai diservice';
+
+  function applyJenisDefaults(){
+    const jenis = document.getElementById('f-jenis').value;
+    const dariEl = document.getElementById('f-dari');
+    const kepadaEl = document.getElementById('f-kepada');
+    const ketEl = document.getElementById('f-keterangan');
+    if(jenis === 'masuk'){
+      kepadaEl.value = RMN_NAME;
+      if(dariEl.value === RMN_NAME) dariEl.value = '';
+      if(ketEl.value === KETERANGAN_KELUAR_DEFAULT) ketEl.value = '';
+    } else {
+      dariEl.value = RMN_NAME;
+      if(kepadaEl.value === RMN_NAME) kepadaEl.value = '';
+      if(!ketEl.value.trim() || ketEl.value === '') ketEl.value = KETERANGAN_KELUAR_DEFAULT;
+    }
+  }
+  document.getElementById('f-jenis').addEventListener('change', applyJenisDefaults);
+  window.addEventListener('DOMContentLoaded', applyJenisDefaults);
+
+  /* ---------- signature pads ---------- */
+  function setupSig(canvas){
+    const ctx = canvas.getContext('2d');
+    let sized = false;
+    function resize(){
+      // canvas might still be hidden (display:none on an ancestor, e.g. mode belum aktif)
+      // — getBoundingClientRect() akan 0x0 saat itu, jadi jangan ukur/kunci ukuran dulu.
+      const rect = canvas.getBoundingClientRect();
+      if(rect.width === 0 || rect.height === 0 || sized) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1F2626';
+      canvas._blank = canvas.toDataURL();
+      sized = true;
+    }
+    canvas._resizeSig = resize;
+    resize();
+    let drawing = false, last = null;
+    function pos(e){
+      const r = canvas.getBoundingClientRect();
+      return {x: e.clientX - r.left, y: e.clientY - r.top};
+    }
+    canvas.addEventListener('pointerdown', e=>{
+      resize(); // jaring pengaman: pastikan ukuran benar begitu panel-nya terlihat & disentuh
+      drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e=>{
+      if(!drawing) return;
+      const p = pos(e);
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      last = p;
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>{
+      canvas.addEventListener(ev, ()=>{ drawing = false; });
+    });
+  }
+  const sigPemberi = document.getElementById('sig-pemberi');
+  const sigPenerima = document.getElementById('sig-penerima');
+  setupSig(sigPemberi);
+  setupSig(sigPenerima);
+
+  /* ---------- tabel dinamis Detail Barang (Tanda Terima) ---------- */
+  let bRowSeq = 0;
+  function addBarangRow(namaVal, jumlahVal, ketVal){
+    const tbody = document.getElementById('barang-body');
+    bRowSeq++;
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="item-no"></td>'+
+      '<td><input type="text" class="mini-input b-nama" placeholder="cth. Dispenser Brand" value="'+escAttr(namaVal)+'"></td>'+
+      '<td><input type="text" class="mini-input b-jumlah" placeholder="cth. 1 set" value="'+escAttr(jumlahVal)+'"></td>'+
+      '<td><input type="text" class="mini-input b-ket" placeholder="Keterangan (opsional)" value="'+escAttr(ketVal)+'"></td>'+
+      '<td class="item-radio aksi-col"><button class="del-row-mini" type="button" title="Hapus baris">&times;</button></td>';
+    tr.querySelector('.del-row-mini').addEventListener('click', ()=>{ tr.remove(); renumberRows('barang-body'); });
+    tbody.appendChild(tr);
+    renumberRows('barang-body');
+  }
+  document.getElementById('btnAddBarang').addEventListener('click', ()=> addBarangRow());
+  function resetBarangTable(){
+    document.getElementById('barang-body').innerHTML = '';
+    addBarangRow();
+    addBarangRow();
+  }
+  resetBarangTable();
+
+  document.querySelectorAll('[data-clear]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const canvas = document.getElementById(btn.dataset.clear);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    });
+  });
+
+  function sigDataUrl(canvas){
+    if(canvas.toDataURL() === canvas._blank) return null;
+    // downscale before storing so it fits comfortably in a Sheets cell
+    // kept transparent (no fillRect) so the PDF watermark shows through around the strokes
+    const small = document.createElement('canvas');
+    small.width = 240; small.height = 90;
+    const sctx = small.getContext('2d');
+    sctx.clearRect(0,0,240,90);
+    sctx.drawImage(canvas, 0, 0, 240, 90);
+    return small.toDataURL('image/png');
+  }
+
+  /* Menggambar ulang tanda tangan tersimpan (dataURL) ke canvas — dipakai saat Edit.
+     Canvas harus sudah berukuran benar (lihat resizeMaintenanceSigs) sebelum dipanggil. */
+  function drawSigFromDataUrl(canvas, dataUrl){
+    if(!dataUrl) return;
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return; // panel belum terlihat, lewati
+    const img = new Image();
+    img.onload = ()=>{
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.drawImage(img, 0, 0, rect.width, rect.height);
+    };
+    img.src = dataUrl;
+  }
+
+  /* ---------- photo preview + adaptive resize ----------
+     Starts at a high resolution/quality (HD), then only compresses as
+     much as needed to stay under Google Sheets' ~50,000 char cell limit.
+     This keeps photos as sharp as possible without oversized cells. */
+  const fotoList = []; // array of dataURL string, urutan sesuai tampilan
+  const MAX_FOTO = 6;
+  const SHEETS_CELL_CHAR_BUDGET = 45000; // safety margin under Google Sheets' ~50k per-cell limit
+
+  function resizeImageFile(file, maxWidth){
+    return new Promise((resolve,reject)=>{
+      const reader = new FileReader();
+      reader.onload = e=>{
+        const img = new Image();
+        img.onload = ()=>{
+          let w = img.width, h = img.height;
+          const scale = Math.min(1, maxWidth / w);
+          w = Math.round(w*scale); h = Math.round(h*scale);
+          const c = document.createElement('canvas');
+          const ctx = c.getContext('2d');
+
+          function renderAt(width, height){
+            c.width = width; c.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+          }
+
+          renderAt(w, h);
+          let quality = 0.9;
+          let dataUrl = c.toDataURL('image/jpeg', quality);
+
+          // step 1: reduce quality first (keeps full resolution, less blur)
+          while(dataUrl.length > SHEETS_CELL_CHAR_BUDGET && quality > 0.4){
+            quality -= 0.1;
+            dataUrl = c.toDataURL('image/jpeg', quality);
+          }
+          // step 2: if still too big, gently downscale as a last resort
+          while(dataUrl.length > SHEETS_CELL_CHAR_BUDGET && w > 320){
+            w = Math.round(w*0.85); h = Math.round(h*0.85);
+            renderAt(w, h);
+            dataUrl = c.toDataURL('image/jpeg', quality);
+          }
+          resolve(dataUrl);
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderFotoList(){
+    const wrap = document.getElementById('foto-list');
+    let html = '';
+    fotoList.forEach((dataUrl, i)=>{
+      html += '<div class="foto-thumb"><img src="'+dataUrl+'"><button type="button" class="del-foto" data-i="'+i+'" title="Hapus foto">&times;</button></div>';
+    });
+    if(fotoList.length < MAX_FOTO){
+      html += '<div class="foto-add-tile" id="foto-add-tile"><span class="plus">+</span><span>Tambah Foto</span></div>';
+    }
+    wrap.innerHTML = html;
+    const tile = document.getElementById('foto-add-tile');
+    if(tile) tile.addEventListener('click', ()=> document.getElementById('f-foto-input').click());
+    wrap.querySelectorAll('.del-foto').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        fotoList.splice(Number(btn.dataset.i), 1);
+        renderFotoList();
+      });
+    });
+    document.getElementById('foto-hint').textContent =
+      fotoList.length >= MAX_FOTO ? 'Sudah mencapai batas maksimal 6 foto.' : (MAX_FOTO - fotoList.length)+' slot foto tersisa.';
+  }
+
+  document.getElementById('f-foto-input').addEventListener('change', async (e)=>{
+    const files = Array.from(e.target.files || []);
+    const remaining = MAX_FOTO - fotoList.length;
+    for(const file of files.slice(0, remaining)){
+      try{
+        const dataUrl = await resizeImageFile(file, 1000);
+        fotoList.push(dataUrl);
+      }catch(err){ /* file gagal dibaca, lewati */ }
+    }
+    renderFotoList();
+    e.target.value = ''; // biar bisa pilih file yang sama lagi kalau perlu
+  });
+
+  renderFotoList();
+
+  /* ---------- dokumentasi foto (Inspeksi / Service Report) ---------- */
+  const fotoListM = []; // array of dataURL string, urutan sesuai tampilan
+  function renderFotoListM(){
+    const wrap = document.getElementById('foto-list-m');
+    let html = '';
+    fotoListM.forEach((dataUrl, i)=>{
+      html += '<div class="foto-thumb"><img src="'+dataUrl+'"><button type="button" class="del-foto" data-i="'+i+'" title="Hapus foto">&times;</button></div>';
+    });
+    if(fotoListM.length < MAX_FOTO){
+      html += '<div class="foto-add-tile" id="foto-add-tile-m"><span class="plus">+</span><span>Tambah Foto</span></div>';
+    }
+    wrap.innerHTML = html;
+    const tile = document.getElementById('foto-add-tile-m');
+    if(tile) tile.addEventListener('click', ()=> document.getElementById('mf-foto-input').click());
+    wrap.querySelectorAll('.del-foto').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        fotoListM.splice(Number(btn.dataset.i), 1);
+        renderFotoListM();
+      });
+    });
+    document.getElementById('foto-hint-m').textContent =
+      fotoListM.length >= MAX_FOTO ? 'Sudah mencapai batas maksimal 6 foto.' : (MAX_FOTO - fotoListM.length)+' slot foto tersisa.';
+  }
+
+  document.getElementById('mf-foto-input').addEventListener('change', async (e)=>{
+    const files = Array.from(e.target.files || []);
+    const remaining = MAX_FOTO - fotoListM.length;
+    for(const file of files.slice(0, remaining)){
+      try{
+        const dataUrl = await resizeImageFile(file, 1000);
+        fotoListM.push(dataUrl);
+      }catch(err){ /* file gagal dibaca, lewati */ }
+    }
+    renderFotoListM();
+    e.target.value = '';
+  });
+
+  renderFotoListM();
+
+  /* ---------- nomor surat/dokumen: ditentukan server (berurutan, anti-bentrok) ---------- */
+  async function refreshSerial(){
+    if(!session || editingIdSerah) return;
+    try{
+      const r = await api('nextNumber', {sheet:'Tanda Terima', jenis: $('f-jenis').value, tanggal: $('f-tanggal').value});
+      $('f-noSurat').value = r.noSurat;
+    }catch(err){ /* nomor final tetap ditetapkan server saat simpan */ }
+  }
+  $('regenNo').addEventListener('click', refreshSerial);
+
+  async function refreshSerialM(){
+    if(!session || editingIdMaintenance) return;
+    try{
+      const jenis = document.querySelector('input[name="mf-jenis"]:checked').value;
+      const r = await api('nextNumber', {sheet:'Inspeksi', jenis: jenis, tanggal: $('mf-tanggal').value});
+      $('mf-noDokumen').value = r.noSurat;
+    }catch(err){ /* nomor final tetap ditetapkan server saat simpan */ }
+  }
+  $('regenNoM').addEventListener('click', refreshSerialM);
+  $('f-tanggal').addEventListener('change', refreshSerial);
+  $('mf-tanggal').addEventListener('change', refreshSerialM);
+
+
+  /* ---------- toggle Jenis (Inspeksi / Service Report) ---------- */
+  function syncJenisUI(){
+    const jenis = document.querySelector('input[name="mf-jenis"]:checked').value;
+    document.getElementById('mf-garansi-wrap').style.display = jenis === 'Service Report' ? '' : 'none';
+  }
+  document.querySelectorAll('input[name="mf-jenis"]').forEach(r=>{
+    r.addEventListener('change', ()=>{ syncJenisUI(); refreshSerialM(); });
+  });
+  syncJenisUI();
+
+  /* ---------- template Catatan (tetap bisa diedit bebas setelah dipilih) ---------- */
+  document.getElementById('mf-catatanTemplate').addEventListener('change', (e)=>{
+    if(e.target.value) document.getElementById('mf-catatan').value = e.target.value;
+    e.target.selectedIndex = 0; // dropdown cuma pemicu, bukan penyimpan state
+  });
+
+  /* ---------- template Keterangan (Tanda Terima) ---------- */
+  document.getElementById('f-keteranganTemplate').addEventListener('change', (e)=>{
+    if(e.target.value) document.getElementById('f-keterangan').value = e.target.value;
+    e.target.selectedIndex = 0;
+  });
+  document.getElementById('f-tanggal').valueAsDate = new Date();
+
+  /* ---------- status message ---------- */
+  function showStatus(msg, ok, targetId){
+    const el = document.getElementById(targetId || 'statusMsg');
+    el.textContent = msg;
+    el.className = 'status-msg ' + (ok ? 'ok':'err');
+  }
+
+  /* ---------- PDF generation ---------- */
+  function jenisLabel(jenis){
+    return jenis === 'keluar' ? 'ALAT KELUAR (SELESAI SERVIS)' : 'ALAT MASUK (DITERIMA UNTUK SERVIS)';
+  }
+
+  function buildPdf(d, kode){
+    const doc = new jsPDF({unit:'mm', format:'a4'});
+    const pageW = 210, marginX = 15;
+
+    // faint brand watermark behind all content
+    try{
+      doc.setGState(new doc.GState({opacity:0.07}));
+      const wmW = 125, wmH = wmW * (414/603);
+      doc.addImage(LOGO_RMN_DATA, 'PNG', (pageW-wmW)/2, 95, wmW, wmH);
+      doc.setGState(new doc.GState({opacity:1}));
+    }catch(e){ /* watermark is optional, ignore if unsupported */ }
+
+    let y = 15;
+    const logoW = 52, logoH = logoW * (250/750);
+    try{ doc.addImage(LOGO_RUANGLAB_DATA, 'PNG', marginX, y, logoW, logoH); }catch(e){}
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90,90,90);
+    doc.text('Maguwoharjo, Sleman, Yogyakarta', marginX, y+logoH+4);
+    doc.text('Phone. 0857-4366-1020 | http://www.ruanglab.com/', marginX, y+logoH+8);
+
+    const rmnW = 20, rmnH = rmnW * (414/603);
+    try{ doc.addImage(LOGO_RMN_DATA, 'PNG', pageW-marginX-rmnW, y, rmnW, rmnH); }catch(e){}
+
+    y += logoH + 20;
+    doc.setTextColor(20,20,20);
+    doc.setFont('helvetica','bold'); doc.setFontSize(17);
+    doc.text('TANDA TERIMA', pageW/2, y, {align:'center'});
+    y += 7;
+    doc.setFontSize(10); doc.setTextColor(11,79,113);
+    doc.text(jenisLabel(d.jenis), pageW/2, y, {align:'center'});
+    y += 5.5;
+    doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(60,60,60);
+    doc.text('No. '+d.noSurat, pageW/2, y, {align:'center'});
+
+    // QR code + kode tiket (kanan atas) untuk cek progres oleh customer
+    if(kode){
+      const qs = 22, qx = pageW - marginX - qs, qy = 31;
+      drawQrPdf(doc, trackUrl(kode), qx, qy, qs);
+      doc.setFont('courier','bold'); doc.setFontSize(8.5); doc.setTextColor(11,79,113);
+      doc.text(kode, qx + qs/2, qy + qs + 3.5, {align:'center'});
+      doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(90,90,90);
+      doc.text('Scan untuk', qx + qs/2, qy + qs + 7, {align:'center'});
+      doc.text('cek progres servis', qx + qs/2, qy + qs + 9.8, {align:'center'});
+      doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(60,60,60);
+    }
+
+    y += 8;
+    const contentW = pageW - marginX*2;
+    const colSplit = marginX + contentW*0.62;
+    doc.setDrawColor(180,175,160); doc.setLineWidth(.2);
+
+    function measureLabelVal(w, value){
+      const lineH = pdfLineH(doc, 10.5);
+      const lines = doc.splitTextToSize(safeTxt(value), w-4);
+      return { lines, neededH: Math.max(16, 10 + (lines.length-1)*lineH + lineH*0.75) };
+    }
+    function drawLabelVal(x, label, lines){
+      doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(90,90,90);
+      doc.text(label, x+2, y+4.5);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(20,20,20);
+      doc.text(lines, x+2, y+10, {lineHeightFactor: PDF_LHF});
+    }
+
+    // row: dari / kepada
+    {
+      const mL = measureLabelVal(colSplit-marginX, d.dari);
+      const mR = measureLabelVal(marginX+contentW-colSplit, d.kepada);
+      const rowH = Math.max(mL.neededH, mR.neededH);
+      doc.rect(marginX, y, contentW, rowH);
+      doc.line(colSplit, y, colSplit, y+rowH);
+      drawLabelVal(marginX, 'Telah diterima dari :', mL.lines);
+      drawLabelVal(colSplit, 'Kepada :', mR.lines);
+      y += rowH;
+    }
+
+    // tabel: detail barang
+    {
+      const barangList = parseMaybeJson(d.barang) || [];
+      const rows = barangList.length
+        ? barangList.map((b,i)=> [i+1, b.nama, b.jumlah, b.ket])
+        : [['-','-','-','-']];
+      y = drawTableM(doc, marginX, y, [12,70,30,68], ['No','Nama Barang','Jumlah','Keterangan'], rows, {centerCols:[0]});
+    }
+
+    // row: keterangan
+    doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(90,90,90);
+    const ketLineH = pdfLineH(doc, 10);
+    const ketLines = doc.splitTextToSize(safeTxt(d.keterangan), contentW-4);
+    const ketRowH = Math.max(14, ketLineH*1.35 + ketLines.length*ketLineH);
+    doc.rect(marginX, y, contentW, ketRowH);
+    doc.text('Keterangan :', marginX+2, y+4.5);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(20,20,20);
+    doc.text(ketLines, marginX+2, y+9.5, {lineHeightFactor: PDF_LHF});
+    y += ketRowH;
+
+    // row: tanggal
+    doc.rect(marginX, y, contentW, 8);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(20,20,20);
+    const tglFmt = d.tanggal ? d.tanggal.split('-').reverse().join('-') : '-';
+    doc.text('Tanggal : '+d.tanggal, marginX+2, y+5.5);
+    y += 8;
+
+    // signatures
+    y += 12;
+    const sigColW = contentW/2;
+    doc.setFontSize(10.5);
+    doc.text('Pemberi,', marginX+4, y);
+    doc.text('Penerima,', marginX+sigColW+4, y);
+
+    const sigImgW = 45, sigImgH = 18;
+    if(d.sigPemberi){
+      try{ doc.addImage(d.sigPemberi,'PNG', marginX+2, y+3, sigImgW, sigImgH); }catch(e){}
+    }
+    if(d.sigPenerima){
+      try{ doc.addImage(d.sigPenerima,'PNG', marginX+sigColW+2, y+3, sigImgW, sigImgH); }catch(e){}
+    }
+    y += sigImgH + 12;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text('( '+(d.pemberiNama||'.......................')+' )', marginX+4, y);
+    doc.text('( '+(d.penerimaNama||'.......................')+' )', marginX+sigColW+4, y);
+
+    // dokumentasi (dinamis, maks 6 foto: foto1..foto6)
+    const fotos = [];
+    for(let i=1;i<=6;i++){ if(d['foto'+i]) fotos.push(d['foto'+i]); }
+    if(fotos.length){
+      y += 14;
+      const perRow = 3, gap = 6;
+      const imgW = (contentW - gap*(perRow-1)) / perRow, imgH = imgW * 0.75;
+      const rowsNeeded = Math.ceil(fotos.length / perRow);
+      const blockH = 8 + rowsNeeded * (imgH + gap);
+      if(y + blockH > 283){ doc.addPage(); y = 15; }
+      doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(20,20,20);
+      doc.text('Dokumentasi', marginX, y);
+      y += 6;
+      fotos.forEach((foto, i)=>{
+        const col = i % perRow, row = Math.floor(i / perRow);
+        const x = marginX + col * (imgW + gap);
+        const yy = y + row * (imgH + gap);
+        try{ doc.addImage(foto, 'JPEG', x, yy, imgW, imgH); }catch(e){ /* lewati kalau gagal */ }
+      });
+    }
+
+    if(kode){
+      const pages = doc.internal.getNumberOfPages();
+      for(let p = 1; p <= pages; p++){
+        doc.setPage(p);
+        doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(110,110,110);
+        doc.text('Cek progres servis: ' + trackUrl(kode) + '   |   Kode tiket: ' + kode, pageW/2, 291, {align:'center'});
+      }
+    }
+    return doc;
+  }
+
+  /* ---------- validation & submit ---------- */
+  function getFormData(){
+    const barang = [];
+    document.querySelectorAll('#barang-body tr').forEach((tr,i)=>{
+      const nama = tr.querySelector('.b-nama').value.trim();
+      const jumlah = tr.querySelector('.b-jumlah').value.trim();
+      const ket = tr.querySelector('.b-ket').value.trim();
+      if(nama || jumlah || ket) barang.push({ no:i+1, nama, jumlah, ket });
+    });
+    const d = {
+      noSurat: document.getElementById('f-noSurat').value.trim(),
+      jenis: document.getElementById('f-jenis').value,
+      dari: document.getElementById('f-dari').value.trim(),
+      kepada: document.getElementById('f-kepada').value.trim(),
+      barang: JSON.stringify(barang),
+      keterangan: document.getElementById('f-keterangan').value.trim(),
+      tanggal: document.getElementById('f-tanggal').value,
+      pemberiNama: document.getElementById('f-pemberiNama').value.trim(),
+      kontak: document.getElementById('f-kontak').value.trim(),
+      penerimaNama: document.getElementById('f-penerimaNama').value.trim(),
+      sigPemberi: sigDataUrl(sigPemberi),
+      sigPenerima: sigDataUrl(sigPenerima),
+    };
+    for(let i=0;i<MAX_FOTO;i++){
+      d['foto'+(i+1)] = fotoList[i] || '';
+    }
+    return d;
+  }
+
+  function validate(d){
+    if(!d.dari) return 'Kolom "Telah diterima dari" wajib diisi.';
+    if(!d.kepada) return 'Kolom "Kepada" wajib diisi.';
+    const barangIsi = JSON.parse(d.barang || '[]').some(b=>b.nama || b.jumlah);
+    if(!barangIsi) return 'Minimal isi satu baris barang (Nama Barang / Jumlah).';
+    if(!d.tanggal) return 'Tanggal wajib diisi.';
+    return null;
+  }
+
+  let lastBlobUrl = null;
+  let editingIdSerah = null; // null = mode isi baru; berisi id = sedang mengedit entri riwayat
+
+  /* Mengisi ulang seluruh field form Serah Terima dari sebuah record riwayat.
+     Dipisah dari loadRecordIntoFormSerah supaya bisa dipakai ulang untuk restore draft. */
+  function populateFormSerahFields(d){
+    document.getElementById('f-noSurat').value = d.noSurat || '';
+    document.getElementById('f-jenis').value = d.jenis || 'masuk';
+    document.getElementById('f-dari').value = d.dari || '';
+    document.getElementById('f-kepada').value = d.kepada || '';
+    document.getElementById('f-keterangan').value = d.keterangan || '';
+    if(d.tanggal) document.getElementById('f-tanggal').value = d.tanggal;
+    document.getElementById('f-pemberiNama').value = d.pemberiNama || '';
+    document.getElementById('f-kontak').value = d.kontak || '';
+    document.getElementById('f-penerimaNama').value = d.penerimaNama || '';
+    document.getElementById('barang-body').innerHTML = '';
+    const barangList = parseMaybeJson(d.barang) || [];
+    if(barangList.length){
+      barangList.forEach(b=> addBarangRow(b.nama, b.jumlah, b.ket));
+    }else{
+      addBarangRow(); addBarangRow();
+    }
+    fotoList.length = 0;
+    for(let i=1;i<=MAX_FOTO;i++){
+      if(d['foto'+i]) fotoList.push(d['foto'+i]);
+    }
+    renderFotoList();
+    drawSigFromDataUrl(sigPemberi, d.sigPemberi);
+    drawSigFromDataUrl(sigPenerima, d.sigPenerima);
+  }
+
+  function loadRecordIntoFormSerah(r){
+    populateFormSerahFields(r);
+    editingIdSerah = r.id;
+    document.getElementById('btnSubmit').textContent = 'Simpan Perubahan';
+    showStatus('Mengedit entri '+(r.noSurat||r.id)+'. Ubah data lalu klik "Simpan Perubahan", atau tekan "Batal" di bagian atas untuk membatalkan.', true);
+  }
+
+
+  /* ---------- modal "tersimpan" (dengan QR + kode tiket bila ada) ---------- */
+  let modalOnClose = null;
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(()=>true).catch(()=>false);
+    }
+    return Promise.resolve(false);
+  }
+  function showDoneModal(o){
+    $('modalTitle').textContent = o.title;
+    $('modalMsg').textContent = o.msg || '';
+    const hasKode = !!o.kode;
+    $('modalQr').hidden = !hasKode;
+    $('modalKode').hidden = !hasKode;
+    $('modalNote').hidden = !hasKode;
+    $('modalCopy').hidden = !hasKode;
+    if(hasKode){
+      $('modalQr').innerHTML = qrSvg(trackUrl(o.kode));
+      $('modalKode').textContent = o.kode;
+      $('modalCopy').onclick = async ()=>{
+        const ok = await copyText(trackUrl(o.kode));
+        toast(ok ? 'Link tracking disalin.' : trackUrl(o.kode), ok ? 'ok' : '');
+      };
+    }
+    $('modalTicket').hidden = !o.ticketId;
+    if(o.ticketId) $('modalTicket').onclick = ()=>{ closeModal(true); openTicket(o.ticketId); };
+    $('modalDownload').onclick = ()=>{
+      const a = document.createElement('a');
+      a.href = o.blobUrl;
+      a.download = o.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    modalOnClose = o.onClose || null;
+    $('modalBg').classList.add('show');
+  }
+  function closeModal(skipCallback){
+    $('modalBg').classList.remove('show');
+    const cb = modalOnClose; modalOnClose = null;
+    if(!skipCallback && cb) cb();
+  }
+  $('modalClose').addEventListener('click', ()=> closeModal());
+
+  function ticketNameFromBarang(d){
+    return parseMaybeJson(d.barang).map(b=> String(b.nama || '').trim()).filter(Boolean).join(', ').slice(0, 200);
+  }
+
+  function resetSerahForm(){
+    ['f-dari','f-kepada','f-keterangan','f-pemberiNama','f-penerimaNama','f-kontak'].forEach(id=>{
+      $(id).value = '';
+    });
+    resetBarangTable();
+    [sigPemberi, sigPenerima].forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));
+    fotoList.length = 0;
+    renderFotoList();
+    $('f-foto-input').value = '';
+    editingIdSerah = null;
+    $('btnSubmit').textContent = 'Simpan & Buat PDF';
+    $('statusMsg').className = 'status-msg';
+    formKey.serah = uid();
+    applyJenisDefaults();
+    if(typeof updateTTUI === 'function') updateTTUI();
+    refreshSerial();
+  }
+
+  $('btnSubmit').addEventListener('click', async ()=>{
+    const d = getFormData();
+    const err = validate(d);
+    if(err){ showStatus(err, false); return; }
+    const isEdit = !!editingIdSerah;
+    if(d.jenis === 'masuk' && !isEdit && !formCtx && !ticketNameFromBarang(d)){
+      showStatus('Isi "Nama Barang" pada Detail Barang. Nama ini dipakai sebagai nama alat di halaman tracking.', false);
+      return;
+    }
+    const btn = $('btnSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan…';
+    try{
+      await logosReady;
+      const payload = {sheet:'Tanda Terima', record:d, clientKey: formKey.serah};
+      if(isEdit) payload.id = editingIdSerah;
+      if(formCtx) payload.ticketId = formCtx.ticketId;
+      if(d.jenis === 'masuk'){
+        if(!isEdit && !formCtx) payload.ticket = {namaAlat: ticketNameFromBarang(d), customer: d.dari, kontak: d.kontak};
+        if(isEdit) payload.ticket = {customer: d.dari, kontak: d.kontak};
+      }
+      const r = await api('saveDoc', payload);
+      d.noSurat = r.noSurat;
+      const kode = r.kode || (formCtx ? formCtx.kode : '');
+      const ticketId = r.ticketId || (formCtx ? formCtx.ticketId : '');
+      const doc = buildPdf(d, kode);
+      if(lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+      lastBlobUrl = URL.createObjectURL(doc.output('blob'));
+      const filename = 'Tanda-Terima-' + d.noSurat.replace(/\//g, '-') + '.pdf';
+
+      try{ localStorage.removeItem(DRAFT_KEY_SERAH); }catch(e){}
+      const fromTicket = formCtx ? formCtx.ticketId : '';
+      $('f-jenis').value = 'masuk';
+      formCtx = null;
+      resetSerahForm();
+      setCtxBar();
+
+      showDoneModal({
+        title: isEdit ? 'Perubahan tersimpan' : 'Tanda Terima tersimpan',
+        msg: isEdit ? ('No. ' + d.noSurat + ' diperbarui.') : ('No. ' + d.noSurat + (r.duplicate ? ' (sudah tersimpan sebelumnya)' : '')),
+        kode: kode,
+        ticketId: ticketId,
+        blobUrl: lastBlobUrl,
+        filename: filename,
+        onClose: ()=>{
+          if(isEdit){ showView('docs'); loadDocs(); }
+          else if(fromTicket){ openTicket(fromTicket); }
+          else { showView('dashboard'); loadDashboard(); }
+        }
+      });
+    }catch(e){
+      console.error(e);
+      showStatus('Gagal menyimpan: ' + e.message + ' Data di formulir tidak hilang, silakan coba lagi.', false);
+    }finally{
+      btn.disabled = false;
+      if(!editingIdSerah) btn.textContent = 'Simpan & Buat PDF';
+    }
+  });
+
+  $('btnReset').addEventListener('click', ()=>{
+    resetSerahForm();
+    try{ localStorage.removeItem(DRAFT_KEY_SERAH); }catch(e){}
+  });
+
+
+  /* =====================================================================
+     MODE: PEMERIKSAAN & MAINTENANCE ALAT
+     ===================================================================== */
+
+  /* ---------- render editable item rows (dinamis, tambah/hapus baris) ---------- */
+  function escAttr(v){ return v ? String(v).replace(/"/g,'&quot;') : ''; }
+
+  function renumberRows(tbodyId){
+    document.querySelectorAll('#'+tbodyId+' tr').forEach((tr,i)=>{
+      const noCell = tr.querySelector('.item-no');
+      if(noCell) noCell.textContent = i+1;
+    });
+  }
+
+  let pRowSeq = 0;
+  function addPemeriksaanRow(itemVal, kondisiVal){
+    const tbody = document.getElementById('pemeriksaan-body');
+    pRowSeq++;
+    const seq = pRowSeq;
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="item-no"></td>'+
+      '<td><input type="text" class="mini-input p-item" placeholder="Nama item pemeriksaan" value="'+escAttr(itemVal)+'"></td>'+
+      '<td class="item-radio"><input type="radio" name="p-kondisi-'+seq+'" class="p-kondisi" value="baik" '+(kondisiVal==='baik'?'checked':'')+'></td>'+
+      '<td class="item-radio"><input type="radio" name="p-kondisi-'+seq+'" class="p-kondisi" value="tidak" '+(kondisiVal==='tidak'?'checked':'')+'></td>'+
+      '<td class="item-radio aksi-col"><button class="del-row-mini" type="button" title="Hapus baris">&times;</button></td>';
+    tr.querySelector('.del-row-mini').addEventListener('click', ()=>{ tr.remove(); renumberRows('pemeriksaan-body'); });
+    tbody.appendChild(tr);
+    renumberRows('pemeriksaan-body');
+  }
+  document.getElementById('btnAddPemeriksaan').addEventListener('click', ()=> addPemeriksaanRow());
+
+  let mRowSeq = 0;
+  function addMaintenanceRow(itemVal, dilakukanVal, ketVal){
+    const tbody = document.getElementById('maintenance-body');
+    mRowSeq++;
+    const seq = mRowSeq;
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="item-no"></td>'+
+      '<td><input type="text" class="mini-input m-item" placeholder="Uraian tindakan maintenance" value="'+escAttr(itemVal)+'"></td>'+
+      '<td class="item-radio"><input type="radio" name="m-dilakukan-'+seq+'" class="m-dilakukan" value="dilakukan" '+(dilakukanVal==='dilakukan'?'checked':'')+'></td>'+
+      '<td class="item-radio"><input type="radio" name="m-dilakukan-'+seq+'" class="m-dilakukan" value="tidak" '+(dilakukanVal==='tidak'?'checked':'')+'></td>'+
+      '<td><input type="text" class="mini-input m-ket" placeholder="Keterangan" value="'+escAttr(ketVal)+'"></td>'+
+      '<td class="item-radio aksi-col"><button class="del-row-mini" type="button" title="Hapus baris">&times;</button></td>';
+    tr.querySelector('.del-row-mini').addEventListener('click', ()=>{ tr.remove(); renumberRows('maintenance-body'); });
+    tbody.appendChild(tr);
+    renumberRows('maintenance-body');
+  }
+  document.getElementById('btnAddMaintenance').addEventListener('click', ()=> addMaintenanceRow());
+
+  function addMediaRow(item, ket){
+    const wrap = document.getElementById('media-rows');
+    const row = document.createElement('div');
+    row.className = 'media-row';
+    row.innerHTML =
+      '<input type="text" class="mini-input media-item" placeholder="Nama media/sparepart" value="'+escAttr(item)+'">'+
+      '<input type="text" class="mini-input media-ket" placeholder="Keterangan" value="'+escAttr(ket)+'">'+
+      '<button class="del-row" type="button">Hapus</button>';
+    row.querySelector('.del-row').addEventListener('click', ()=>{ row.remove(); });
+    wrap.appendChild(row);
+  }
+  document.getElementById('btnAddMedia').addEventListener('click', ()=> addMediaRow());
+
+  function resetItemTables(){
+    document.getElementById('pemeriksaan-body').innerHTML = '';
+    document.getElementById('maintenance-body').innerHTML = '';
+    document.getElementById('media-rows').innerHTML = '';
+    for(let i=0;i<5;i++) addPemeriksaanRow();
+    for(let i=0;i<3;i++) addMaintenanceRow();
+    addMediaRow();
+    addMediaRow();
+  }
+
+  resetItemTables();
+  document.getElementById('mf-tanggal').valueAsDate = new Date();
+
+  /* ---------- signature pads (maintenance) ---------- */
+  const sigPetugasM = document.getElementById('sig-petugas-m');
+  const sigPenggunaM = document.getElementById('sig-pengguna-m');
+  setupSig(sigPetugasM);
+  setupSig(sigPenggunaM);
+
+  /* ---------- collect form data ---------- */
+  function getMaintenanceFormData(){
+    const pemeriksaan = [];
+    document.querySelectorAll('#pemeriksaan-body tr').forEach((tr,i)=>{
+      const item = tr.querySelector('.p-item').value.trim();
+      const checked = tr.querySelector('.p-kondisi:checked');
+      if(item || checked) pemeriksaan.push({ no:i+1, item, kondisi: checked ? checked.value : '' });
+    });
+    const maintenanceItems = [];
+    document.querySelectorAll('#maintenance-body tr').forEach((tr,i)=>{
+      const item = tr.querySelector('.m-item').value.trim();
+      const checked = tr.querySelector('.m-dilakukan:checked');
+      const ket = tr.querySelector('.m-ket').value.trim();
+      if(item || checked || ket) maintenanceItems.push({ no:i+1, item, dilakukan: checked ? checked.value : '', keterangan: ket });
+    });
+    const media = [];
+    document.querySelectorAll('#media-rows .media-row').forEach(row=>{
+      const item = row.querySelector('.media-item').value.trim();
+      const ket = row.querySelector('.media-ket').value.trim();
+      if(item || ket) media.push({ item, keterangan: ket });
+    });
+    const d = {
+      noDokumen: document.getElementById('mf-noDokumen').value.trim(),
+      jenis: document.querySelector('input[name="mf-jenis"]:checked').value,
+      namaAlat: document.getElementById('mf-namaAlat').value.trim(),
+      merkType: document.getElementById('mf-merkType').value.trim(),
+      lokasi: document.getElementById('mf-lokasi').value.trim(),
+      noSeri: document.getElementById('mf-noSeri').value.trim(),
+      noInventaris: document.getElementById('mf-noInventaris').value.trim(),
+      tanggal: document.getElementById('mf-tanggal').value,
+      namaRuang: document.getElementById('mf-namaRuang').value.trim(),
+      temperature: document.getElementById('mf-temperature').value.trim(),
+      kelembaban: document.getElementById('mf-kelembaban').value.trim(),
+      powerPhase: document.getElementById('mf-powerPhase').value.trim(),
+      tegangan: document.getElementById('mf-tegangan').value.trim(),
+      kendala: document.getElementById('mf-kendala').value.trim(),
+      pemeriksaan: JSON.stringify(pemeriksaan),
+      maintenanceItems: JSON.stringify(maintenanceItems),
+      media: JSON.stringify(media),
+      qrStatus: document.getElementById('mf-qrStatus').value,
+      qrBerlaku: document.getElementById('mf-qrBerlaku').value,
+      qrKet: document.getElementById('mf-qrKet').value.trim(),
+      sopStatus: document.getElementById('mf-sopStatus').value,
+      sopBerlaku: document.getElementById('mf-sopBerlaku').value,
+      sopKet: document.getElementById('mf-sopKet').value.trim(),
+      catatan: document.getElementById('mf-catatan').value.trim(),
+      garansi: document.getElementById('mf-garansi').value.trim(),
+      petugasNama: document.getElementById('mf-petugasNama').value.trim(),
+      penggunaNama: document.getElementById('mf-penggunaNama').value.trim(),
+      sigPetugas: sigDataUrl(sigPetugasM),
+      sigPengguna: sigDataUrl(sigPenggunaM)
+    };
+    for(let i=0;i<MAX_FOTO;i++){
+      d['foto'+(i+1)] = fotoListM[i] || '';
+    }
+    return d;
+  }
+
+  function parseMaybeJson(v){
+    if(Array.isArray(v)) return v;
+    try{ return JSON.parse(v || '[]'); }catch(e){ return []; }
+  }
+
+  function summarizeBarang(barangRaw){
+    const list = parseMaybeJson(barangRaw);
+    if(!list.length) return '-';
+    const first = list[0].nama || '-';
+    return list.length > 1 ? (first+' — dan '+(list.length-1)+' lainnya') : first;
+  }
+
+  function validateMaintenanceForm(d){
+    if(!d.namaAlat) return 'Kolom "Nama Alat" wajib diisi.';
+    if(!d.lokasi) return 'Kolom "Lokasi" wajib diisi.';
+    if(!d.tanggal) return 'Tanggal wajib diisi.';
+    return null;
+  }
+
+  /* ---------- PDF generation (maintenance) ---------- */
+  // Data dari riwayat (hasil baca Google Sheets) bisa datang sebagai Number,
+  // bukan String (mis. No. Seri / No. Inventaris / Temperature yang berupa
+  // angka murni otomatis dikonversi Sheets jadi tipe Number saat disimpan).
+  // doc.text() milik jsPDF akan error kalau diberi Number langsung, dan error
+  // itu tidak tertangkap di tombol "Unduh PDF" -> makanya klik terasa "tidak
+  // merespons" sama sekali. safeTxt() memastikan semua nilai jadi string dulu.
+  /* ---------- konstanta rendering PDF (dipakai bersama Tanda Terima & Inspeksi) ---------- */
+  // lineHeightFactor dipatok eksplisit di SATU tempat supaya tinggi kotak yang
+  // DIHITUNG selalu sinkron dengan jarak antar baris yang benar-benar DIRENDER
+  // jsPDF -- dipakai di semua fungsi yang membungkus teks panjang di kedua PDF.
+  const PDF_LHF = 1.15;
+  function pdfLineH(doc, fontSize){ return fontSize * PDF_LHF / doc.internal.scaleFactor; }
+
+  function safeTxt(v){
+    return (v===undefined || v===null || v==='') ? '-' : String(v);
+  }
+  function drawWatermarkM(doc, pageW){
+    try{
+      doc.setGState(new doc.GState({opacity:0.07}));
+      const wmW = 110, wmH = wmW * (414/603);
+      doc.addImage(LOGO_RMN_DATA, 'PNG', (pageW-wmW)/2, 130, wmW, wmH);
+      doc.setGState(new doc.GState({opacity:1}));
+    }catch(e){ /* optional */ }
+  }
+
+  function drawKopM(doc, marginX, pageW){
+    let y = 12;
+    const logoW = 40, logoH = logoW * (250/750);
+    try{ doc.addImage(LOGO_RUANGLAB_DATA, 'PNG', marginX, y, logoW, logoH); }catch(e){}
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(90,90,90);
+    doc.text('Maguwoharjo, Sleman, Yogyakarta', marginX, y+logoH+3.5);
+    doc.text('Phone. 0857-4366-1020 | http://www.ruanglab.com/', marginX, y+logoH+7);
+    const rmnW = 15, rmnH = rmnW * (414/603);
+    try{ doc.addImage(LOGO_RMN_DATA, 'PNG', pageW-marginX-rmnW, y, rmnW, rmnH); }catch(e){}
+    return y + logoH + 11;
+  }
+
+  function ensureSpaceM(doc, y, needed, pageW){
+    if(y + needed > 283){
+      doc.addPage();
+      drawWatermarkM(doc, pageW);
+      return 15;
+    }
+    return y;
+  }
+
+  function sectionHeaderM(doc, text, x, y, w){
+    doc.setFillColor(11,79,113);
+    doc.rect(x, y, w, 6, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(255,255,255);
+    doc.text(text, x+2, y+4.2);
+    doc.setTextColor(20,20,20);
+    return y+6;
+  }
+
+  function drawTableM(doc, x, yStart, colWidths, header, rows, opts){
+    opts = opts || {};
+    let y = yStart;
+    const pageW = 210;
+    const minRowH = opts.rowH || 6;
+    const fontSize = 7.3;
+    const lineH = pdfLineH(doc, fontSize); // mm per baris, konsisten dgn PDF_LHF (lihat definisi di atas)
+    const totalW = colWidths.reduce((a,b)=>a+b,0);
+    doc.setDrawColor(180,175,160); doc.setLineWidth(.2);
+    doc.setFillColor(240,238,230);
+    doc.rect(x, y, totalW, minRowH, 'F');
+    doc.rect(x, y, totalW, minRowH);
+    let cx = x;
+    doc.setFont('helvetica','bold'); doc.setFontSize(fontSize); doc.setTextColor(70,70,70);
+    header.forEach((h,i)=>{
+      if(i>0) doc.line(cx, y, cx, y+minRowH);
+      doc.text(String(h), cx+1.5, y+minRowH/2+1.1, {maxWidth: colWidths[i]-3});
+      cx += colWidths[i];
+    });
+    y += minRowH;
+    doc.setFont('helvetica','normal'); doc.setFontSize(fontSize); doc.setTextColor(20,20,20);
+    rows.forEach(r=>{
+      // bungkus dulu tiap sel supaya tinggi baris bisa menyesuaikan isi terpanjang
+      const wrapped = r.map((val,i)=> doc.splitTextToSize(String(val==null?'':val), colWidths[i]-3));
+      const maxLines = Math.max(1, ...wrapped.map(w=>w.length));
+      // padding atas (jarak dari garis atas ke baseline baris pertama) + padding bawah
+      // (ruang untuk descender huruf seperti g/y di baris terakhir), masing2 ~1 baris
+      const rowH = Math.max(minRowH, maxLines*lineH + lineH*1.15);
+
+      y = ensureSpaceM(doc, y, rowH, pageW);
+      doc.rect(x, y, totalW, rowH);
+      let cx2 = x;
+      const topPad = lineH * 0.9; // jarak dari garis atas kotak ke baseline baris pertama
+      wrapped.forEach((lines,i)=>{
+        if(i>0) doc.line(cx2, y, cx2, y+rowH);
+        const align = (opts.centerCols && opts.centerCols.indexOf(i)!==-1) ? 'center' : 'left';
+        const tx = align==='center' ? cx2+colWidths[i]/2 : cx2+1.5;
+        doc.text(lines, tx, y+topPad, {align:align, maxWidth: colWidths[i]-3, lineHeightFactor: PDF_LHF});
+        cx2 += colWidths[i];
+      });
+      y += rowH;
+    });
+    return y;
+  }
+
+  function buildMaintenancePdf(d){
+    const doc = new jsPDF({unit:'mm', format:'a4'});
+    const pageW = 210, marginX = 15, contentW = pageW - marginX*2;
+    drawWatermarkM(doc, pageW);
+    let y = drawKopM(doc, marginX, pageW);
+
+    doc.setTextColor(20,20,20);
+    doc.setFont('helvetica','bold'); doc.setFontSize(13);
+    doc.text(d.jenis === 'Service Report' ? 'SERVICE REPORT' : 'INSPEKSI', pageW/2, y, {align:'center'});
+    y += 5.5;
+    doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(60,60,60);
+    doc.text('No. '+(d.noDokumen||'-'), pageW/2, y, {align:'center'});
+    doc.setTextColor(20,20,20);
+    y += 7;
+
+    doc.setDrawColor(180,175,160); doc.setLineWidth(.2);
+
+    function infoRow(l1, v1, l2, v2){
+      const half = contentW/2, fontSize = 9.3;
+      const lineH = pdfLineH(doc, fontSize);
+      const linesL = doc.splitTextToSize(safeTxt(v1), half-36);
+      const linesR = l2 ? doc.splitTextToSize(safeTxt(v2), half-32) : [''];
+      const maxLines = Math.max(1, linesL.length, linesR.length);
+      const rowH = Math.max(7.5, maxLines*lineH + lineH*1.15);
+      const baseline = lineH*0.95; // baseline baris pertama, dari atas kotak
+      doc.rect(marginX, y, contentW, rowH);
+      doc.line(marginX+half, y, marginX+half, y+rowH);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(90,90,90);
+      doc.text(l1, marginX+2, y+baseline);
+      if(l2) doc.text(l2, marginX+half+2, y+baseline);
+      doc.setFont('helvetica','normal'); doc.setFontSize(fontSize); doc.setTextColor(20,20,20);
+      doc.text(linesL, marginX+34, y+baseline, {maxWidth: half-36, lineHeightFactor: PDF_LHF});
+      if(l2) doc.text(linesR, marginX+half+30, y+baseline, {maxWidth: half-32, lineHeightFactor: PDF_LHF});
+      y += rowH;
+    }
+    infoRow('NAMA ALAT', d.namaAlat, 'MERK/TYPE', d.merkType);
+    infoRow('LOKASI', d.lokasi, 'NO. SERI', d.noSeri);
+    const tglFmt = d.tanggal ? d.tanggal.split('-').reverse().join('-') : '-';
+    infoRow('NO. INVENTARIS', d.noInventaris, 'TANGGAL', tglFmt);
+
+    y += 5;
+    y = sectionHeaderM(doc, 'KONDISI LINGKUNGAN', marginX, y, contentW);
+    (function(){
+      const cols = [
+        {l:'Nama Ruang', v:d.namaRuang},
+        {l:'Temperature (°C)', v:d.temperature},
+        {l:'Kelembaban (%RH)', v:d.kelembaban},
+        {l:'Power Phase', v:d.powerPhase},
+        {l:'Tegangan (V)', v:d.tegangan}
+      ];
+      const cw = contentW/cols.length, fontSize = 9.5;
+      const lineH = pdfLineH(doc, fontSize);
+      const wrapped = cols.map(c => doc.splitTextToSize(safeTxt(c.v), cw-4));
+      const maxLines = Math.max(1, ...wrapped.map(w=>w.length));
+      const rowH = Math.max(12, lineH*1.3 + maxLines*lineH + lineH*0.9);
+      doc.rect(marginX, y, contentW, rowH);
+      let cx = marginX;
+      cols.forEach((c,i)=>{
+        if(i>0) doc.line(cx, y, cx, y+rowH);
+        doc.setFont('helvetica','italic'); doc.setFontSize(7); doc.setTextColor(90,90,90);
+        doc.text(c.l, cx+2, y+4.5, {maxWidth: cw-4});
+        doc.setFont('helvetica','normal'); doc.setFontSize(fontSize); doc.setTextColor(20,20,20);
+        doc.text(wrapped[i], cx+2, y+4.5+lineH, {maxWidth: cw-4, lineHeightFactor: PDF_LHF});
+        cx += cw;
+      });
+      y += rowH;
+    })();
+
+    y += 5;
+    y = sectionHeaderM(doc, 'KENDALA', marginX, y, contentW);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(20,20,20);
+    const kendalaLineH = pdfLineH(doc, 9);
+    const kendalaLines = doc.splitTextToSize(safeTxt(d.kendala), contentW-4);
+    const kendalaH = Math.max(10, kendalaLineH*1.2 + kendalaLines.length*kendalaLineH);
+    doc.rect(marginX, y, contentW, kendalaH);
+    doc.text(kendalaLines, marginX+2, y+kendalaLineH*1.2, {lineHeightFactor: PDF_LHF});
+    y += kendalaH;
+
+    y += 5;
+    y = ensureSpaceM(doc, y, 20, pageW);
+    y = sectionHeaderM(doc, 'TINDAKAN PEMERIKSAAN', marginX, y, contentW);
+    const pemeriksaan = parseMaybeJson(d.pemeriksaan).filter(p=>p.item || p.kondisi);
+    const pRows = pemeriksaan.length
+      ? pemeriksaan.map((it,i)=>[i+1, it.item || '-', it.kondisi==='baik' ? 'V' : '', it.kondisi==='tidak' ? 'V' : ''])
+      : [['-', 'Tidak ada item', '', '']];
+    y = drawTableM(doc, marginX, y, [10, contentW-10-25-25, 25, 25], ['No','Item','Baik','Tidak'], pRows, {centerCols:[0,2,3]});
+
+    y += 5;
+    y = ensureSpaceM(doc, y, 20, pageW);
+    y = sectionHeaderM(doc, 'TINDAKAN MAINTENANCE', marginX, y, contentW);
+    const maintItems = parseMaybeJson(d.maintenanceItems).filter(p=>p.item || p.dilakukan || p.keterangan);
+    const mRows = maintItems.length
+      ? maintItems.map((it,i)=>[i+1, it.item || '-', it.dilakukan==='dilakukan' ? 'V' : '', it.dilakukan==='tidak' ? 'V' : '', it.keterangan || '-'])
+      : [['-', 'Tidak ada item', '', '', '-']];
+    const mColW = [10, contentW-10-22-22-55, 22, 22, 55];
+    y = drawTableM(doc, marginX, y, mColW, ['No','Uraian Tindakan','Ya','Tidak','Keterangan'], mRows, {centerCols:[0,2,3], rowH:7});
+
+    y += 5;
+    y = ensureSpaceM(doc, y, 20, pageW);
+    y = sectionHeaderM(doc, 'MEDIA & SPAREPART', marginX, y, contentW);
+    const media = parseMaybeJson(d.media);
+    const medRows = media.length ? media.map((m,i)=>[i+1, m.item||'-', m.keterangan||'-']) : [['-','Tidak ada item','-']];
+    y = drawTableM(doc, marginX, y, [10, contentW-10-70, 70], ['No','Item','Keterangan'], medRows, {centerCols:[0]});
+
+    y += 5;
+    y = ensureSpaceM(doc, y, 20, pageW);
+    y = sectionHeaderM(doc, 'PELENGKAP', marginX, y, contentW);
+    const qrLabel = d.qrStatus==='ada' ? 'Ada' : (d.qrStatus==='tidak' ? 'Tidak' : '-');
+    const qrBerlakuLabel = d.qrBerlaku==='berlaku' ? 'Masih Berlaku' : (d.qrBerlaku==='tidak-berlaku' ? 'Tidak Berlaku' : '-');
+    const sopStatusLabel = d.sopStatus==='ada' ? 'Ada' : (d.sopStatus==='tidak' ? 'Tidak' : '-');
+    const sopBerlakuLabel = d.sopBerlaku==='berlaku' ? 'Masih Berlaku' : (d.sopBerlaku==='tidak-berlaku' ? 'Tidak Berlaku' : '-');
+    const pelRows = [
+      ['QR Code Label', qrLabel, qrBerlakuLabel, d.qrKet || '-'],
+      ['SOP Alat', sopStatusLabel, sopBerlakuLabel, d.sopKet || '-']
+    ];
+    y = drawTableM(doc, marginX, y, [45, 30, 40, contentW-45-30-40], ['Jenis','Status','Keberlakuan','Keterangan'], pelRows);
+
+    y += 5;
+    y = ensureSpaceM(doc, y, 18, pageW);
+    y = sectionHeaderM(doc, 'CATATAN', marginX, y, contentW);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(20,20,20);
+    const catatanLineH = pdfLineH(doc, 9);
+    const catatanLines = doc.splitTextToSize(safeTxt(d.catatan), contentW-4);
+    const catatanH = Math.max(10, catatanLineH*1.2 + catatanLines.length*catatanLineH);
+    doc.rect(marginX, y, contentW, catatanH);
+    doc.text(catatanLines, marginX+2, y+catatanLineH*1.2, {lineHeightFactor: PDF_LHF});
+    y += catatanH;
+
+    if(d.jenis === 'Service Report'){
+      y += 5;
+      y = ensureSpaceM(doc, y, 12, pageW);
+      doc.setDrawColor(180,175,160); doc.setLineWidth(.2);
+      doc.rect(marginX, y, contentW, 9);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(90,90,90);
+      doc.text('GARANSI', marginX+2, y+5.8);
+      doc.setFont('helvetica','normal'); doc.setFontSize(9.3); doc.setTextColor(20,20,20);
+      doc.text(d.garansi ? d.garansi+' Hari' : '-', marginX+30, y+5.8);
+      y += 9;
+    }
+
+    y += 10;
+    y = ensureSpaceM(doc, y, 34, pageW);
+    const sigColW = contentW/2;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(20,20,20);
+    doc.text('Petugas,', marginX+4, y);
+    doc.text('Pengguna Alat,', marginX+sigColW+4, y);
+    const sigImgW = 42, sigImgH = 17;
+    if(d.sigPetugas){ try{ doc.addImage(d.sigPetugas,'PNG', marginX+2, y+3, sigImgW, sigImgH); }catch(e){} }
+    if(d.sigPengguna){ try{ doc.addImage(d.sigPengguna,'PNG', marginX+sigColW+2, y+3, sigImgW, sigImgH); }catch(e){} }
+    y += sigImgH + 12;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text('( '+(d.petugasNama||'.......................')+' )', marginX+4, y);
+    doc.text('( '+(d.penggunaNama||'.......................')+' )', marginX+sigColW+4, y);
+
+    // dokumentasi (dinamis, maks 6 foto: foto1..foto6)
+    const fotosM = [];
+    for(let i=1;i<=6;i++){ if(d['foto'+i]) fotosM.push(d['foto'+i]); }
+    if(fotosM.length){
+      y += 14;
+      const perRow = 3, gap = 6;
+      const imgW = (contentW - gap*(perRow-1)) / perRow, imgH = imgW * 0.75;
+      const rowsNeeded = Math.ceil(fotosM.length / perRow);
+      const blockH = 8 + rowsNeeded * (imgH + gap);
+      if(y + blockH > 283){ doc.addPage(); y = 15; }
+      doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(20,20,20);
+      doc.text('Dokumentasi', marginX, y);
+      y += 6;
+      fotosM.forEach((foto, i)=>{
+        const col = i % perRow, row = Math.floor(i / perRow);
+        const x = marginX + col * (imgW + gap);
+        const yy = y + row * (imgH + gap);
+        try{ doc.addImage(foto, 'JPEG', x, yy, imgW, imgH); }catch(e){ /* lewati kalau gagal */ }
+      });
+    }
+
+    return doc;
+  }
+
+  /* ---------- submit / reset (maintenance) ---------- */
+  let lastBlobUrlM = null;
+  let editingIdMaintenance = null; // null = mode isi baru; berisi id = sedang mengedit entri riwayat
+
+  /* Mengisi ulang seluruh field form Maintenance dari sebuah record riwayat.
+     Dipisah dari loadRecordIntoFormMaintenance supaya bisa dipakai ulang untuk restore draft. */
+  function populateFormMaintenanceFields(d){
+    document.getElementById('mf-noDokumen').value = d.noDokumen || '';
+    const jenisVal = d.jenis === 'Service Report' ? 'Service Report' : 'Inspeksi';
+    document.getElementById('mf-jenis-inspeksi').checked = jenisVal === 'Inspeksi';
+    document.getElementById('mf-jenis-service').checked = jenisVal === 'Service Report';
+    syncJenisUI();
+    document.getElementById('mf-garansi').value = d.garansi || '';
+    document.getElementById('mf-namaAlat').value = d.namaAlat || '';
+    document.getElementById('mf-merkType').value = d.merkType || '';
+    document.getElementById('mf-lokasi').value = d.lokasi || '';
+    document.getElementById('mf-noSeri').value = d.noSeri || '';
+    document.getElementById('mf-noInventaris').value = d.noInventaris || '';
+    if(d.tanggal) document.getElementById('mf-tanggal').value = d.tanggal;
+    document.getElementById('mf-namaRuang').value = d.namaRuang || '';
+    document.getElementById('mf-temperature').value = d.temperature || '';
+    document.getElementById('mf-kelembaban').value = d.kelembaban || '';
+    document.getElementById('mf-powerPhase').value = d.powerPhase || '';
+    document.getElementById('mf-tegangan').value = d.tegangan || '';
+    document.getElementById('mf-kendala').value = d.kendala || '';
+
+    document.getElementById('pemeriksaan-body').innerHTML = '';
+    const pemeriksaan = parseMaybeJson(d.pemeriksaan);
+    if(pemeriksaan.length) pemeriksaan.forEach(it=> addPemeriksaanRow(it.item, it.kondisi));
+    else for(let i=0;i<5;i++) addPemeriksaanRow();
+
+    document.getElementById('maintenance-body').innerHTML = '';
+    const maintItems = parseMaybeJson(d.maintenanceItems);
+    if(maintItems.length) maintItems.forEach(it=> addMaintenanceRow(it.item, it.dilakukan, it.keterangan));
+    else for(let i=0;i<3;i++) addMaintenanceRow();
+
+    document.getElementById('media-rows').innerHTML = '';
+    const media = parseMaybeJson(d.media);
+    if(media.length) media.forEach(m=> addMediaRow(m.item, m.keterangan));
+    else { addMediaRow(); addMediaRow(); }
+
+    document.getElementById('mf-qrStatus').value = d.qrStatus || '';
+    document.getElementById('mf-qrBerlaku').value = d.qrBerlaku || '';
+    document.getElementById('mf-qrKet').value = d.qrKet || '';
+    document.getElementById('mf-sopStatus').value = d.sopStatus || '';
+    document.getElementById('mf-sopBerlaku').value = d.sopBerlaku || '';
+    document.getElementById('mf-sopKet').value = d.sopKet || '';
+    document.getElementById('mf-catatan').value = d.catatan || '';
+    document.getElementById('mf-petugasNama').value = d.petugasNama || '';
+    document.getElementById('mf-penggunaNama').value = d.penggunaNama || '';
+
+    fotoListM.length = 0;
+    for(let i=1;i<=MAX_FOTO;i++){
+      if(d['foto'+i]) fotoListM.push(d['foto'+i]);
+    }
+    renderFotoListM();
+
+    drawSigFromDataUrl(sigPetugasM, d.sigPetugas);
+    drawSigFromDataUrl(sigPenggunaM, d.sigPengguna);
+  }
+
+  function loadRecordIntoFormMaintenance(r){
+    populateFormMaintenanceFields(r);
+    editingIdMaintenance = r.id;
+    document.getElementById('btnSubmitM').textContent = 'Simpan Perubahan';
+    showStatus('Mengedit entri '+(r.namaAlat||r.id)+'. Ubah data lalu klik "Simpan Perubahan", atau tekan "Batal" di bagian atas untuk membatalkan.', true, 'statusMsgM');
+  }
+
+  function resetMaintForm(){
+    document.querySelectorAll('#fields-maintenance input[type=text], #fields-maintenance textarea').forEach(el=>{
+      if(!el.closest('#pemeriksaan-body') && !el.closest('#maintenance-body') && !el.closest('#media-rows')) el.value='';
+    });
+    document.querySelectorAll('#fields-maintenance select').forEach(el=>{ el.selectedIndex=0; });
+    document.getElementById('mf-namaRuang').value = 'Lab Teknisi';
+    document.getElementById('mf-temperature').value = '26';
+    document.getElementById('mf-kelembaban').value = '55';
+    document.getElementById('mf-powerPhase').value = '1';
+    document.getElementById('mf-tegangan').value = '220';
+    document.getElementById('mf-jenis-inspeksi').checked = true;
+    document.getElementById('mf-jenis-service').checked = false;
+    syncJenisUI();
+    fotoListM.length = 0;
+    renderFotoListM();
+    [sigPetugasM, sigPenggunaM].forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));
+    resetItemTables();
+    editingIdMaintenance = null;
+    document.getElementById('btnSubmitM').textContent = 'Simpan & Buat PDF';
+    document.getElementById('statusMsgM').className = 'status-msg';
+    document.getElementById('mf-tanggal').valueAsDate = new Date();
+    formKey.maint = uid();
+    refreshSerialM();
+  }
+
+  $('btnSubmitM').addEventListener('click', async ()=>{
+    const d = getMaintenanceFormData();
+    const err = validateMaintenanceForm(d);
+    if(err){ showStatus(err, false, 'statusMsgM'); return; }
+    const btn = $('btnSubmitM');
+    const isEdit = !!editingIdMaintenance;
+    btn.disabled = true; btn.textContent = 'Menyimpan…';
+    try{
+      await logosReady;
+      const payload = {sheet:'Inspeksi', record:d, clientKey: formKey.maint};
+      if(isEdit) payload.id = editingIdMaintenance;
+      if(formCtx) payload.ticketId = formCtx.ticketId;
+      const r = await api('saveDoc', payload);
+      d.noDokumen = r.noSurat;
+      const ticketId = r.ticketId || (formCtx ? formCtx.ticketId : '');
+
+      const doc = buildMaintenancePdf(d);
+      if(lastBlobUrlM) URL.revokeObjectURL(lastBlobUrlM);
+      lastBlobUrlM = URL.createObjectURL(doc.output('blob'));
+      const prefixName = d.jenis === 'Service Report' ? 'Service-Report-' : 'Inspeksi-';
+      const filename = prefixName + (d.namaAlat || 'Alat').replace(/[^\w\-]+/g, '-') + '-' + (d.tanggal || '').replace(/\//g, '-') + '.pdf';
+
+      try{ localStorage.removeItem(DRAFT_KEY_MAINT); }catch(e){}
+      const fromTicket = formCtx ? formCtx.ticketId : '';
+      formCtx = null;
+      resetMaintForm();
+      setCtxBar();
+
+      showDoneModal({
+        title: isEdit ? 'Perubahan tersimpan' : (d.jenis === 'Service Report' ? 'Service Report tersimpan' : 'Inspeksi tersimpan'),
+        msg: 'No. ' + d.noDokumen + (r.duplicate ? ' (sudah tersimpan sebelumnya)' : '') + (ticketId && !isEdit ? '. Status tiket diperbarui.' : ''),
+        kode: '',
+        ticketId: ticketId,
+        blobUrl: lastBlobUrlM,
+        filename: filename,
+        onClose: ()=>{
+          if(isEdit){ showView('docs'); loadDocs(); }
+          else if(fromTicket){ openTicket(fromTicket); }
+          else { showView('dashboard'); loadDashboard(); }
+        }
+      });
+    }catch(e){
+      console.error(e);
+      showStatus('Gagal menyimpan: ' + e.message + ' Data di formulir tidak hilang, silakan coba lagi.', false, 'statusMsgM');
+    }finally{
+      btn.disabled = false;
+      if(!editingIdMaintenance) btn.textContent = 'Simpan & Buat PDF';
+    }
+  });
+
+  document.getElementById('btnResetM').addEventListener('click', ()=>{
+    resetMaintForm();
+    try{ localStorage.removeItem(DRAFT_KEY_MAINT); }catch(e){}
+  });
+
+  /* =====================================================================
+     AUTOSAVE DRAFT (localStorage) — isian formulir yang panjang tidak
+     hilang kalau HP ke-refresh atau sinyal putus sebelum disimpan.
+     Draft hanya ada di HP ini (bukan di server) dan dihapus setelah
+     berhasil disimpan atau saat Keluar. Form yang terhubung ke tiket
+     tidak disimpan sebagai draft.
+     ===================================================================== */
+  const DRAFT_KEY_SERAH = 'servislab_draft_tt_v1';
+  const DRAFT_KEY_MAINT = 'servislab_draft_m_v1';
+
+  function saveDraftSerah(){
+    if(!session || editingIdSerah || formCtx) return;
+    try{ localStorage.setItem(DRAFT_KEY_SERAH, JSON.stringify(getFormData())); }catch(e){}
+  }
+  function saveDraftMaintenance(){
+    if(!session || editingIdMaintenance || formCtx) return;
+    try{ localStorage.setItem(DRAFT_KEY_MAINT, JSON.stringify(getMaintenanceFormData())); }catch(e){}
+  }
+
+  let draftTimerSerah, draftTimerMaint;
+  document.getElementById('fields-serah').addEventListener('input', ()=>{
+    clearTimeout(draftTimerSerah);
+    draftTimerSerah = setTimeout(saveDraftSerah, 800);
+  });
+  document.getElementById('fields-maintenance').addEventListener('input', ()=>{
+    clearTimeout(draftTimerMaint);
+    draftTimerMaint = setTimeout(saveDraftMaintenance, 800);
+  });
+
+  function tryRestoreDraftSerah(){
+    try{
+      const raw = localStorage.getItem(DRAFT_KEY_SERAH);
+      if(!raw) return;
+      const d = JSON.parse(raw);
+      const barangAda = d.barang && JSON.parse(d.barang || '[]').some(b=>b.nama || b.jumlah);
+      const hasContent = d.dari || d.kepada || barangAda || d.keterangan;
+      if(!hasContent) return;
+      if(confirm('Ditemukan draft "Tanda Terima" yang belum tersimpan. Lanjutkan mengisi draft ini?')){
+        populateFormSerahFields(d);
+        applyJenisDefaultsKeep();
+        updateTTUI();
+        refreshSerial();
+      } else {
+        localStorage.removeItem(DRAFT_KEY_SERAH);
+      }
+    }catch(e){ /* draft rusak/tidak valid, abaikan */ }
+  }
+
+  function tryRestoreDraftMaintenance(){
+    try{
+      const raw = localStorage.getItem(DRAFT_KEY_MAINT);
+      if(!raw) return;
+      const d = JSON.parse(raw);
+      const hasContent = d.namaAlat || d.lokasi || d.noInventaris;
+      if(!hasContent) return;
+      if(confirm('Ditemukan draft "Inspeksi/Service Report" yang belum tersimpan. Lanjutkan mengisi draft ini?')){
+        resizeMaintenanceSigs();
+        populateFormMaintenanceFields(d);
+        refreshSerialM();
+      } else {
+        localStorage.removeItem(DRAFT_KEY_MAINT);
+      }
+    }catch(e){ /* draft rusak/tidak valid, abaikan */ }
+  }
+
+  function offerDraft(mode){
+    if(mode === 'serah') tryRestoreDraftSerah(); else tryRestoreDraftMaintenance();
+  }
+  function hasDrafts(){
+    try{ return !!(localStorage.getItem(DRAFT_KEY_SERAH) || localStorage.getItem(DRAFT_KEY_MAINT)); }catch(e){ return false; }
+  }
+  function clearDrafts(){
+    try{ localStorage.removeItem(DRAFT_KEY_SERAH); localStorage.removeItem(DRAFT_KEY_MAINT); }catch(e){}
+  }
+  // populate menimpa jenis -> pastikan isian "dari/kepada" hasil draft tidak ditimpa default
+  function applyJenisDefaultsKeep(){ /* draft sudah memuat dari/kepada sendiri; tidak perlu default */ }
+
+  /* =====================================================================
+     APLIKASI STAF — navigasi, login, dashboard, tiket, dokumen
+     ===================================================================== */
+  let formCtx = null; // {ticketId, kode, namaAlat} bila form dibuka dari sebuah tiket
+  const formKey = {serah: uid(), maint: uid()}; // kunci anti-dobel saat kirim ulang
+  let curView = 'dashboard';
+  let formInited = false;
+
+  /* ---------- util tampilan ---------- */
+  let toastTimer = null;
+  function toast(msg, kind){
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>{ el.hidden = true; }, 3800);
+  }
+  function fmtTime(iso){
+    const d = new Date(iso);
+    if(!iso || isNaN(d)) return '-';
+    return d.toLocaleString('id-ID', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jakarta'}).replace(/\./g, ':');
+  }
+  function fmtDay(iso){
+    const d = new Date(iso);
+    if(!iso || isNaN(d)) return '-';
+    return d.toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric', timeZone:'Asia/Jakarta'});
+  }
+  function daysSince(iso, toIso){
+    const a = new Date(iso), b = toIso ? new Date(toIso) : new Date();
+    if(isNaN(a)) return 0;
+    return Math.max(0, Math.floor((b - a) / 86400000));
+  }
+  function agoText(iso){
+    const d = new Date(iso);
+    if(isNaN(d)) return '';
+    const m = Math.max(0, Math.round((Date.now() - d) / 60000));
+    if(m < 1) return 'baru saja';
+    if(m < 60) return m + ' menit lalu';
+    const h = Math.round(m / 60);
+    if(h < 24) return h + ' jam lalu';
+    return Math.round(h / 24) + ' hari lalu';
+  }
+  function faseBadge(t){
+    const cls = t.fase === 'Dikembalikan' ? 'b-done' : (t.fase === 'Selesai Servis' ? 'b-selesai' : '');
+    return '<span class="badge ' + cls + '">' + esc(t.fase) + '</span>';
+  }
+  function busy(btn, text){
+    if(!btn) return ()=>{};
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = text;
+    return ()=>{ btn.disabled = false; btn.textContent = old; };
+  }
+
+  /* ---------- navigasi ---------- */
+  function showView(v){
+    curView = v;
+    ['dashboard', 'ticket', 'form', 'docs'].forEach(n=>{ $('view-' + n).hidden = (n !== v); });
+    const navKey = (v === 'ticket') ? 'dashboard' : v;
+    document.querySelectorAll('#mainNav .tab-btn').forEach(b=> b.classList.toggle('active', b.dataset.view === navKey));
+    if(v === 'form') resizeAllSigs();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('#mainNav .tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const v = btn.dataset.view;
+      if(v === 'dashboard'){ showView('dashboard'); loadDashboard(true); }
+      else if(v === 'form'){ if(!formInited) startNewTT(); else showView('form'); }
+      else if(v === 'docs'){ showView('docs'); loadDocs(); }
+    });
+  });
+  $('btnBackDash').addEventListener('click', ()=>{ showView('dashboard'); loadDashboard(true); });
+
+  /* ---------- login / sesi ---------- */
+  function showLogin(msg){
+    $('appView').hidden = true;
+    $('loginView').hidden = false;
+    $('loginPin').value = '';
+    const m = $('loginMsg');
+    if(msg){ m.textContent = msg; m.className = 'status-msg err'; } else { m.className = 'status-msg'; }
+    setTimeout(()=>{ try{ $('loginPin').focus(); }catch(e){} }, 50);
+  }
+  function applyRoleUI(){
+    $('userName').textContent = session.user.nama;
+    const rp = $('userRole');
+    rp.textContent = session.user.role;
+    rp.className = 'role-pill' + (isAdmin() ? ' admin' : '');
+    $('adminTools').hidden = !isAdmin();
+    if(!isAdmin()) $('contactPanel').hidden = true;
+  }
+  function saveSession(){
+    try{ localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }catch(e){}
+  }
+  function enterApp(){
+    $('loginView').hidden = true;
+    $('appView').hidden = false;
+    applyRoleUI();
+    showView('dashboard');
+    loadDashboard();
+    clearInterval(dashTimer);
+    dashTimer = setInterval(()=>{
+      if(session && curView === 'dashboard' && document.visibilityState === 'visible') loadDashboard(true);
+    }, 60000);
+  }
+  function endSession(msg){
+    session = null;
+    try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+    clearInterval(dashTimer);
+    tickets = []; cur = null; formCtx = null; formInited = false;
+    closeModal(true);
+    ['editTicketBg', 'labelsBg'].forEach(id=> $(id).classList.remove('show'));
+    showLogin(msg || '');
+  }
+  $('loginForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const pin = $('loginPin').value.trim();
+    if(!pin) return;
+    const btn = $('loginBtn'), done = busy(btn, 'Memeriksa…');
+    $('loginMsg').className = 'status-msg';
+    try{
+      session = null;
+      const r = await api('login', {pin: pin});
+      session = {token: r.token, expiresAt: r.expiresAt, user: r.user, labels: r.labels || [], phases: r.phases || []};
+      saveSession();
+      enterApp();
+    }catch(err){
+      $('loginMsg').textContent = err.message;
+      $('loginMsg').className = 'status-msg err';
+      $('loginPin').value = '';
+    }finally{ done(); }
+  });
+  $('btnLogout').addEventListener('click', ()=>{
+    if(hasDrafts() && !confirm('Ada draft formulir yang belum tersimpan di HP ini. Draft akan dihapus jika Anda keluar. Tetap keluar?')) return;
+    clearDrafts();
+    endSession('');
+  });
+
+  /* =====================================================================
+     DASHBOARD
+     ===================================================================== */
+  let tickets = [], totalDone = 0, dashFilter = 'aktif', dashQuery = '', dashTimer = null, contactExpanded = false;
+  const PHASE_ORDER = ['Diterima', 'Dalam Proses', 'Selesai Servis', 'Dikembalikan'];
+
+  async function loadDashboard(silent){
+    if(!session) return;
+    if(!silent) $('dashError').innerHTML = '';
+    try{
+      const r = await api('listTickets', {});
+      tickets = r.tickets || [];
+      totalDone = r.totalDone || 0;
+      $('dashError').innerHTML = '';
+      renderDashboard();
+    }catch(err){
+      if(!session) return;
+      $('dashError').innerHTML = '<div class="inline-err">' + esc(err.message) + ' <button class="link-btn" id="dashRetry" type="button">Coba lagi</button></div>';
+      $('dashRetry').onclick = ()=> loadDashboard();
+    }
+  }
+
+  function waLink(t){
+    let n = String(t.kontak || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+    if(n.indexOf('0') === 0) n = '62' + n.slice(1);
+    else if(n.indexOf('8') === 0) n = '62' + n;
+    if(!/^\d{9,15}$/.test(n)) return '';
+    const msg = 'Halo, kami dari RuangLab (PT. Rumah Mulya Nusantara). Alat ' + t.namaAlat +
+      (t.customer ? ' milik ' + t.customer : '') + ' sudah kami terima untuk diservis.\n\nProgres servis dapat dipantau kapan saja di:\n' +
+      trackUrl(t.kode) + '\n(Kode tiket: ' + t.kode + ')\n\nTerima kasih.';
+    return 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg);
+  }
+
+  function renderDashboard(){
+    const count = {};
+    PHASE_ORDER.forEach(p=> count[p] = 0);
+    tickets.forEach(t=>{ if(count[t.fase] !== undefined) count[t.fase]++; });
+    count['Dikembalikan'] = totalDone;
+    $('statGrid').innerHTML = PHASE_ORDER.map(p=>
+      '<button type="button" class="stat' + (dashFilter === p ? ' active' : '') + '" data-f="' + esc(p) + '"><span class="n">' + count[p] + '</span><span class="l">' + esc(p) + '</span></button>'
+    ).join('');
+
+    const q = dashQuery.trim().toLowerCase();
+    let list = tickets.filter(t=>{
+      if(q){
+        const hay = [t.namaAlat, t.customer, t.noSeri, t.kode, t.merkType, t.label].join(' ').toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+        return (dashFilter === 'aktif') ? true : t.fase === dashFilter;
+      }
+      return dashFilter === 'aktif' ? t.fase !== 'Dikembalikan' : t.fase === dashFilter;
+    });
+    $('listNote').textContent = (q ? 'Hasil pencarian: ' : (dashFilter === 'aktif' ? 'Tiket aktif: ' : dashFilter + ': ')) + list.length + ' tiket' +
+      (dashFilter === 'Dikembalikan' && totalDone > list.length ? ' (menampilkan ' + list.length + ' terbaru dari ' + totalDone + ')' : '');
+
+    if(!list.length){
+      $('ticketList').innerHTML = '<div class="empty-state">' + (tickets.length ? 'Tidak ada tiket yang cocok.' : 'Belum ada tiket. Tekan "+ Tanda Terima Baru" untuk membuat yang pertama.') + '</div>';
+    }else{
+      $('ticketList').innerHTML = list.map(t=>{
+        const active = t.fase !== 'Dikembalikan';
+        const stale = active && daysSince(t.updatedAt) >= 7;
+        const lama = daysSince(t.createdAt, active ? null : t.updatedAt);
+        return '<button type="button" class="tcard" data-id="' + esc(t.id) + '">' +
+          '<div class="tc-top"><span class="tc-kode mono">' + esc(t.kode) + '</span>' + faseBadge(t) + '</div>' +
+          '<div class="tc-alat">' + esc(t.namaAlat) + (t.merkType ? ' — ' + esc(t.merkType) : '') + '</div>' +
+          '<div class="tc-cust">' + esc(t.customer || '-') + '</div>' +
+          '<div class="tc-meta">' +
+            (t.label && active ? '<span class="chip">' + esc(t.label) + '</span>' : '') +
+            '<span>' + (lama === 0 ? 'Masuk hari ini' : lama + ' hari di workshop') + '</span>' +
+            '<span>Update ' + esc(agoText(t.updatedAt)) + '</span>' +
+            (stale ? '<span class="chip stale">Tanpa update ' + daysSince(t.updatedAt) + ' hari</span>' : '') +
+            (isAdmin() && !t.dihubungi && active ? '<span class="chip new">Belum dihubungi</span>' : '') +
+          '</div></button>';
+      }).join('');
+    }
+    renderContactPanel();
+  }
+
+  function renderContactPanel(){
+    const p = $('contactPanel');
+    if(!isAdmin()){ p.hidden = true; return; }
+    const need = tickets.filter(t=> !t.dihubungi && t.fase !== 'Dikembalikan');
+    if(!need.length){ p.hidden = true; return; }
+    p.hidden = false;
+    const show = contactExpanded ? need : need.slice(0, 3);
+    p.innerHTML = '<h3>Perlu dihubungi (' + need.length + ')</h3>' + show.map(t=>{
+      const wa = waLink(t);
+      return '<div class="contact-item"><div class="ci-main"><b>' + esc(t.customer || '(tanpa nama)') + '</b><span>' + esc(t.namaAlat) + ' · ' + esc(t.kode) +
+        (t.kontak ? ' · ' + esc(t.kontak) : ' · no. HP belum ada') + '</span></div><div class="ci-btns">' +
+        (wa ? '<a class="btn btn-ok btn-sm" target="_blank" rel="noopener" data-act="wa" data-id="' + esc(t.id) + '" href="' + esc(wa) + '">WhatsApp</a>'
+            : '<button type="button" class="btn btn-ghost btn-sm" data-act="open" data-id="' + esc(t.id) + '">Lengkapi no. HP</button>') +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="done" data-id="' + esc(t.id) + '">Sudah dihubungi</button></div></div>';
+    }).join('') + (need.length > 3 && !contactExpanded ? '<button type="button" class="link-btn" id="contactMore">Tampilkan semua (' + need.length + ')</button>' : '');
+  }
+  $('contactPanel').addEventListener('click', async e=>{
+    if(e.target.id === 'contactMore'){ contactExpanded = true; renderContactPanel(); return; }
+    const b = e.target.closest('[data-act]');
+    if(!b) return;
+    if(b.dataset.act === 'open'){ openTicket(b.dataset.id); return; }
+    if(b.dataset.act === 'done'){
+      const done = busy(b, '…');
+      try{
+        const r = await api('markContacted', {id: b.dataset.id, value: true});
+        const i = tickets.findIndex(t=> t.id === r.ticket.id);
+        if(i >= 0) tickets[i] = r.ticket;
+        renderDashboard();
+        toast('Ditandai sudah dihubungi.', 'ok');
+      }catch(err){ toast(err.message, 'err'); done(); }
+    }
+    // act === 'wa': tautan terbuka sendiri; admin menandai "sudah dihubungi" setelahnya
+  });
+
+  $('statGrid').addEventListener('click', e=>{
+    const b = e.target.closest('.stat');
+    if(!b) return;
+    dashFilter = (dashFilter === b.dataset.f) ? 'aktif' : b.dataset.f;
+    renderDashboard();
+  });
+  $('ticketList').addEventListener('click', e=>{
+    const c = e.target.closest('.tcard');
+    if(c) openTicket(c.dataset.id);
+  });
+  let searchTimer = null;
+  $('dashSearch').addEventListener('input', e=>{
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(()=>{ dashQuery = e.target.value; renderDashboard(); }, 150);
+  });
+  $('btnRefreshDash').addEventListener('click', ()=> loadDashboard());
+  $('btnNewTT').addEventListener('click', ()=> startNewTT());
+
+  /* ---------- label tahap (Admin) ---------- */
+  $('btnLabels').addEventListener('click', ()=>{
+    $('labelsText').value = (session.labels || []).join('\n');
+    $('labelsMsg').className = 'status-msg';
+    $('labelsBg').classList.add('show');
+  });
+  $('labelsCancel').addEventListener('click', ()=> $('labelsBg').classList.remove('show'));
+  $('labelsSave').addEventListener('click', async ()=>{
+    const done = busy($('labelsSave'), 'Menyimpan…');
+    try{
+      const labels = $('labelsText').value.split('\n').map(s=> s.trim()).filter(Boolean);
+      const r = await api('saveLabels', {labels: labels});
+      session.labels = r.labels; saveSession();
+      $('labelsBg').classList.remove('show');
+      toast('Label tahap disimpan.', 'ok');
+    }catch(err){
+      $('labelsMsg').textContent = err.message; $('labelsMsg').className = 'status-msg err';
+    }finally{ done(); }
+  });
+
+  /* =====================================================================
+     DETAIL TIKET
+     ===================================================================== */
+  let cur = null; // {ticket, logs, docs}
+  let pfFotos = [];
+  let pfKey = uid();
+  const photoCache = {}, photoState = {};
+  let photoQueue = [], photoBusy = false;
+
+  function docTypeInfo(d){
+    if(d.sheet === 'Tanda Terima') return d.jenis === 'keluar' ? {cls: 'tt-keluar', label: 'TT Keluar'} : {cls: 'tt-masuk', label: 'TT Masuk'};
+    return d.jenis === 'Service Report' ? {cls: 'srv', label: 'Service Report'} : {cls: '', label: 'Inspeksi'};
+  }
+
+  async function openTicket(id){
+    showView('ticket');
+    photoQueue.length = 0;
+    $('ticketDetail').innerHTML = '<div class="panel"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:40%"></div><div class="skeleton"></div></div>';
+    try{
+      cur = await api('getTicket', {id: id});
+    }catch(err){
+      if(!session) return;
+      $('ticketDetail').innerHTML = '<div class="inline-err">' + esc(err.message) + '</div>';
+      return;
+    }
+    pfFotos = []; pfKey = uid();
+    renderTicket();
+  }
+  async function reloadTicket(){
+    cur = await api('getTicket', {id: cur.ticket.id});
+    renderTicket();
+  }
+
+  function renderTicket(){
+    const t = cur.ticket, active = t.fase !== 'Dikembalikan';
+    const lama = daysSince(t.createdAt, active ? null : t.updatedAt);
+    const wa = isAdmin() ? waLink(t) : '';
+    const faseOptions = (session.phases || PHASE_ORDER).filter(p=> p !== 'Dikembalikan' || isAdmin() || t.fase === 'Dikembalikan')
+      .map(p=> '<option value="' + esc(p) + '"' + (p === t.fase ? ' selected' : '') + '>' + esc(p) + '</option>').join('');
+    const labelOptions = (session.labels || []).map(l=> '<option value="' + esc(l) + '"></option>').join('');
+
+    const docs = cur.docs.length ? cur.docs.map(d=>{
+      const ti = docTypeInfo(d);
+      return '<div class="doc-line"><div class="dl-main"><span><span class="doc-type ' + ti.cls + '">' + ti.label + '</span></span><b class="mono">' + esc(d.no) + '</b><span>' + esc(fmtDay(d.tanggal || d.createdAt)) + '</span></div>' +
+        '<div class="ci-btns"><button type="button" class="btn btn-ghost btn-sm dl-pdf" data-sheet="' + esc(d.sheet) + '" data-id="' + esc(d.id) + '">Unduh PDF</button>' +
+        (isAdmin() ? '<button type="button" class="btn btn-ghost btn-sm dl-edit" data-sheet="' + esc(d.sheet) + '" data-id="' + esc(d.id) + '">Edit</button>' : '') + '</div></div>';
+    }).join('') : '<p class="sub" style="margin:0;font-size:13px;color:var(--slate);">Belum ada dokumen.</p>';
+
+    const logs = cur.logs.slice().reverse().map((l, i)=>{
+      const title = l.label ? (l.label + (l.fase ? ' · ' + l.fase : '')) : (l.fase || 'Update');
+      const photos = (l.fotoIds && l.fotoIds.length) ? '<div class="photos" data-log="' + esc(l.id) + '">' + l.fotoIds.map(()=> '<div class="ph loading"></div>').join('') + '</div>' : '';
+      return '<div class="tl-item' + (i === 0 ? ' first' : '') + (l.publik ? '' : ' internal') + '">' +
+        '<div class="tl-head"><span class="tl-title">' + esc(title) + (l.publik ? '' : ' <span class="chip">Internal</span>') + '</span><span class="tl-time">' + esc(fmtTime(l.waktu)) + '</span></div>' +
+        (l.catatan ? '<div class="tl-note">' + esc(l.catatan) + '</div>' : '') +
+        (l.petugas ? '<div class="tl-by">Oleh: ' + esc(l.petugas) + '</div>' : '') + photos + '</div>';
+    }).join('');
+
+    $('ticketDetail').innerHTML =
+      '<div class="panel">' +
+        '<div class="td-head"><div style="min-width:0;flex:1;">' +
+          '<div class="kode">Kode tiket <span class="mono">' + esc(t.kode) + '</span></div>' +
+          '<div class="alat">' + esc(t.namaAlat) + (t.merkType ? ' — ' + esc(t.merkType) : '') + '</div>' +
+          '<div>' + faseBadge(t) + (t.label && active ? ' <span class="chip">' + esc(t.label) + '</span>' : '') + '</div>' +
+        '</div><div class="qr-mini">' + qrSvg(trackUrl(t.kode)) + '</div></div>' +
+        '<div class="td-grid">' +
+          '<div><label>Pemilik / Instansi</label><span>' + esc(t.customer || '-') + '</span></div>' +
+          '<div><label>No. HP/WA</label><span>' + esc(t.kontak || '-') + '</span></div>' +
+          '<div><label>No. seri</label><span class="mono">' + esc(t.noSeri || '-') + '</span></div>' +
+          '<div><label>Masuk</label><span>' + esc(fmtDay(t.createdAt)) + ' (' + (lama === 0 ? 'hari ini' : lama + ' hari') + ')</span></div>' +
+        '</div>' +
+        '<div class="link-row"><button type="button" class="link-btn" id="btnCopyLink">Salin link tracking</button>' +
+          '<a class="link-btn" style="text-decoration:none;" target="_blank" rel="noopener" href="' + esc(trackUrl(t.kode)) + '">Buka halaman customer ↗</a>' +
+          '<button type="button" class="link-btn" id="btnEditT">Edit data alat</button></div>' +
+      '</div>' +
+
+      '<div class="panel"><h3>Tindakan</h3><div class="btn-row" style="margin-top:0;">' +
+        (active || isAdmin() ? '<button type="button" class="btn btn-primary" id="btnProg">Update progres</button>' : '') +
+        (active ? '<button type="button" class="btn btn-ghost" id="btnSR">Service Report</button><button type="button" class="btn btn-ghost" id="btnINS">Inspeksi</button>' : '') +
+        (active ? '<button type="button" class="btn btn-ghost" id="btnKeluar">Kembalikan alat</button>' : '') +
+      '</div></div>' +
+
+      (isAdmin() ? '<div class="panel admin"><h3>Khusus Admin</h3><div class="btn-row" style="margin-top:0;">' +
+        (wa ? '<a class="btn btn-ok" target="_blank" rel="noopener" href="' + esc(wa) + '">Hubungi customer (WhatsApp)</a>' : '<button type="button" class="btn btn-ghost" id="btnEditT2">Lengkapi no. HP customer</button>') +
+        (t.dihubungi ? '<button type="button" class="btn btn-ghost" id="btnContacted" data-v="0">Sudah dihubungi oleh ' + esc(t.dihubungiOleh || '-') + ' (batalkan)</button>' : '<button type="button" class="btn btn-ghost" id="btnContacted" data-v="1">Tandai sudah dihubungi</button>') +
+        '<button type="button" class="btn btn-danger" id="btnDelT">Hapus tiket</button></div></div>' : '') +
+
+      '<div class="panel" id="progPanel" hidden><h3>Update progres</h3>' +
+        '<div class="pf-grid"><div class="field"><label>Status</label><select id="pf-fase">' + faseOptions + '</select></div>' +
+        '<div class="field"><label>Tahap (label)</label><input type="text" id="pf-label" list="pf-labels" maxlength="80" placeholder="cth. Menunggu Sparepart" value="' + esc(t.label || '') + '"><datalist id="pf-labels">' + labelOptions + '</datalist></div></div>' +
+        '<div class="field"><label>Catatan</label><textarea id="pf-catatan" placeholder="Apa yang sudah dikerjakan / kendala / estimasi"></textarea></div>' +
+        '<div class="field"><label>Foto progres (opsional, maks. 6)</label><div class="foto-dyn-grid" id="pf-foto-list"></div><input type="file" accept="image/*" multiple id="pf-foto-input" style="display:none;"><p class="hint" id="pf-foto-hint"></p></div>' +
+        '<label class="check-line"><input type="checkbox" id="pf-internal"><span>Catatan internal (tidak ditampilkan ke customer)</span></label>' +
+        '<div class="status-msg" id="pf-msg"></div>' +
+        '<div class="btn-row"><button type="button" class="btn btn-primary" id="pf-submit">Simpan progres</button><button type="button" class="btn btn-ghost" id="pf-cancel">Batal</button></div>' +
+      '</div>' +
+
+      '<div class="panel"><h3>Dokumen</h3>' + docs + '</div>' +
+      '<div class="panel"><h3>Riwayat progres</h3>' + (logs ? '<div class="tl">' + logs + '</div>' : '<p class="sub" style="margin:0;font-size:13px;color:var(--slate);">Belum ada catatan.</p>') + '</div>';
+
+    bindTicketEvents();
+    queuePhotos();
+  }
+
+  function bindTicketEvents(){
+    const t = cur.ticket;
+    const on = (id, fn)=>{ const el = $(id); if(el) el.addEventListener('click', fn); };
+    on('btnCopyLink', async ()=>{ const ok = await copyText(trackUrl(t.kode)); toast(ok ? 'Link tracking disalin.' : trackUrl(t.kode), ok ? 'ok' : ''); });
+    on('btnEditT', ()=> openEditTicket());
+    on('btnEditT2', ()=> openEditTicket());
+    on('btnSR', ()=> startMaint(t, 'Service Report'));
+    on('btnINS', ()=> startMaint(t, 'Inspeksi'));
+    on('btnKeluar', ()=> startKeluar(t, $('btnKeluar')));
+    on('btnProg', ()=>{
+      $('progPanel').hidden = !$('progPanel').hidden;
+      if(!$('progPanel').hidden){ renderPfFotos(); $('progPanel').scrollIntoView({behavior:'smooth', block:'start'}); }
+    });
+    on('pf-cancel', ()=>{ $('progPanel').hidden = true; });
+    on('btnContacted', async e=>{
+      const done = busy(e.currentTarget, '…');
+      try{ await api('markContacted', {id: t.id, value: e.currentTarget.dataset.v === '1'}); await reloadTicket(); toast('Tersimpan.', 'ok'); }
+      catch(err){ toast(err.message, 'err'); done(); }
+    });
+    on('btnDelT', async ()=>{
+      if(!confirm('Hapus tiket ' + t.kode + '? Tiket tidak akan tampil lagi di dashboard maupun halaman customer. Dokumen yang sudah dibuat tetap tersimpan.')) return;
+      try{ await api('deleteTicket', {id: t.id}); toast('Tiket dihapus.', 'ok'); showView('dashboard'); loadDashboard(); }
+      catch(err){ toast(err.message, 'err'); }
+    });
+
+    const faseSel = $('pf-fase');
+    if(faseSel) faseSel.addEventListener('change', ()=>{
+      if($('pf-label').value === (t.label || '')) $('pf-label').value = ''; // label fase sebelumnya tidak ikut terbawa
+    });
+    const fi = $('pf-foto-input');
+    if(fi) fi.addEventListener('change', async e=>{
+      const files = Array.from(e.target.files || []);
+      for(const file of files.slice(0, MAX_FOTO - pfFotos.length)){
+        try{ pfFotos.push(await resizeImageFile(file, 1000)); }catch(err){ /* lewati file rusak */ }
+      }
+      renderPfFotos();
+      e.target.value = '';
+    });
+    on('pf-submit', submitProgress);
+
+    $('ticketDetail').querySelectorAll('.dl-pdf').forEach(b=> b.addEventListener('click', ()=> downloadDoc(b.dataset.sheet, b.dataset.id, b)));
+    $('ticketDetail').querySelectorAll('.dl-edit').forEach(b=> b.addEventListener('click', ()=> editDoc(b.dataset.sheet, b.dataset.id)));
+  }
+
+  function renderPfFotos(){
+    const wrap = $('pf-foto-list');
+    if(!wrap) return;
+    let html = pfFotos.map((u, i)=> '<div class="foto-thumb"><img src="' + u + '" alt="Foto"><button type="button" class="del-foto" data-i="' + i + '" title="Hapus foto">&times;</button></div>').join('');
+    if(pfFotos.length < MAX_FOTO) html += '<div class="foto-add-tile" id="pf-add"><span class="plus">+</span><span>Tambah Foto</span></div>';
+    wrap.innerHTML = html;
+    const add = $('pf-add');
+    if(add) add.addEventListener('click', ()=> $('pf-foto-input').click());
+    wrap.querySelectorAll('.del-foto').forEach(b=> b.addEventListener('click', ()=>{ pfFotos.splice(Number(b.dataset.i), 1); renderPfFotos(); }));
+    $('pf-foto-hint').textContent = pfFotos.length >= MAX_FOTO ? 'Sudah mencapai batas maksimal 6 foto.' : (MAX_FOTO - pfFotos.length) + ' slot foto tersisa.';
+  }
+
+  async function submitProgress(){
+    const t = cur.ticket;
+    const btn = $('pf-submit'), done = busy(btn, 'Menyimpan…');
+    try{
+      const r = await api('addProgress', {
+        ticketId: t.id,
+        fase: $('pf-fase').value,
+        label: $('pf-label').value.trim(),
+        catatan: $('pf-catatan').value.trim(),
+        fotos: pfFotos,
+        publik: !$('pf-internal').checked,
+        clientKey: pfKey
+      });
+      pfFotos = []; pfKey = uid();
+      await reloadTicket();
+      toast(r.duplicate ? 'Progres sudah tersimpan sebelumnya.' : 'Progres tersimpan.', 'ok');
+    }catch(err){
+      $('pf-msg').textContent = err.message + ' Isian Anda tidak hilang, silakan coba lagi.';
+      $('pf-msg').className = 'status-msg err';
+      done();
+    }
+  }
+
+  /* foto timeline: diminta satu per satu & di-cache supaya hemat kuota */
+  function queuePhotos(){
+    $('ticketDetail').querySelectorAll('.photos[data-log]').forEach(box=>{
+      const id = box.dataset.log;
+      if(photoCache[id]){ paintPhotos(box, photoCache[id]); return; }
+      if(photoState[id] === 'loading') return;
+      photoState[id] = 'loading';
+      photoQueue.push(id);
+    });
+    pumpPhotos();
+  }
+  async function pumpPhotos(){
+    if(photoBusy) return;
+    photoBusy = true;
+    while(photoQueue.length){
+      const id = photoQueue.shift();
+      const tid = cur && cur.ticket.id;
+      try{
+        const r = await api('fotoLog', {ticketId: tid, logId: id});
+        photoCache[id] = r.fotos.map(f=> f.data);
+        photoState[id] = 'done';
+      }catch(e){ photoState[id] = 'error'; if(!session) break; }
+      const box = document.querySelector('.photos[data-log="' + id + '"]');
+      if(box){
+        if(photoCache[id]) paintPhotos(box, photoCache[id]);
+        else box.innerHTML = '<button class="link-btn" type="button">Foto gagal dimuat. Ketuk untuk coba lagi</button>';
+        if(!photoCache[id]) box.firstChild.onclick = ()=>{ photoState[id] = ''; box.innerHTML = '<div class="ph loading"></div>'; queuePhotos(); };
+      }
+    }
+    photoBusy = false;
+  }
+  function paintPhotos(box, list){
+    box.innerHTML = '';
+    list.forEach(src=>{
+      const w = document.createElement('div'); w.className = 'ph';
+      const im = document.createElement('img'); im.src = src; im.alt = 'Foto progres';
+      im.addEventListener('click', ()=>{ $('lbImg').src = src; $('lightbox').classList.add('show'); });
+      w.appendChild(im); box.appendChild(w);
+    });
+  }
+  $('lightbox').addEventListener('click', e=>{ if(e.target.id !== 'lbImg') $('lightbox').classList.remove('show'); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape') $('lightbox').classList.remove('show'); });
+
+  /* ---------- edit data alat ---------- */
+  function openEditTicket(){
+    const t = cur.ticket;
+    $('et-namaAlat').value = t.namaAlat || '';
+    $('et-merkType').value = t.merkType || '';
+    $('et-noSeri').value = t.noSeri || '';
+    $('et-customer').value = t.customer || '';
+    $('et-kontak').value = t.kontak || '';
+    $('etMsg').className = 'status-msg';
+    $('editTicketBg').classList.add('show');
+  }
+  $('etCancel').addEventListener('click', ()=> $('editTicketBg').classList.remove('show'));
+  $('etSave').addEventListener('click', async ()=>{
+    const done = busy($('etSave'), 'Menyimpan…');
+    try{
+      await api('updateTicket', {id: cur.ticket.id, fields: {
+        namaAlat: $('et-namaAlat').value, merkType: $('et-merkType').value, noSeri: $('et-noSeri').value,
+        customer: $('et-customer').value, kontak: $('et-kontak').value
+      }});
+      $('editTicketBg').classList.remove('show');
+      await reloadTicket();
+      toast('Data alat diperbarui.', 'ok');
+    }catch(err){
+      $('etMsg').textContent = err.message; $('etMsg').className = 'status-msg err';
+    }finally{ done(); }
+  });
+
+  /* =====================================================================
+     FORM — membuka form baru / dari tiket / edit
+     ===================================================================== */
+  function todayIso(){ return new Date().toISOString().slice(0, 10); }
+
+  function updateTTUI(){
+    const jenis = $('f-jenis').value;
+    const editing = !!editingIdSerah;
+    $('f-kontak-wrap').hidden = !(jenis === 'masuk' && (!formCtx || editing));
+    $('f-keluar-hint').hidden = !(jenis === 'keluar' && !formCtx && !editing);
+    $('f-jenis').disabled = !!formCtx || editing;
+  }
+  $('f-jenis').addEventListener('change', ()=>{ updateTTUI(); refreshSerial(); });
+
+  function setCtxBar(){
+    const lock = !!formCtx || !!editingIdSerah || !!editingIdMaintenance;
+    const bar = $('ctxBar');
+    let html = '';
+    if(editingIdSerah || editingIdMaintenance){
+      html = '<span>Mengedit dokumen' + (formCtx ? ' pada tiket <b class="mono">' + esc(formCtx.kode) + '</b>' : '') + ' (Admin)</span>';
+    }else if(formCtx){
+      html = '<span>Tiket <b class="mono">' + esc(formCtx.kode) + '</b> · ' + esc(formCtx.namaAlat) + '<br><small>Data terisi otomatis dari tiket. Status tiket diperbarui saat disimpan.</small></span>';
+    }
+    bar.hidden = !html;
+    bar.innerHTML = html ? html + '<button type="button" class="btn btn-ghost btn-sm" id="ctxCancel">Batal</button>' : '';
+    if(html) $('ctxCancel').addEventListener('click', cancelForm);
+    $('modeSwitch').hidden = lock;
+    $('btnReset').hidden = lock;
+    $('btnResetM').hidden = lock;
+    updateTTUI();
+  }
+
+  function cancelForm(){
+    const ctx = formCtx;
+    const wasEdit = !!(editingIdSerah || editingIdMaintenance);
+    $('f-jenis').value = 'masuk';
+    formCtx = null;
+    resetSerahForm();
+    resetMaintForm();
+    setCtxBar();
+    if(ctx) openTicket(ctx.ticketId);
+    else if(wasEdit){ showView('docs'); loadDocs(); }
+    else showView('dashboard');
+  }
+
+  function startNewTT(){
+    formInited = true;
+    formCtx = null;
+    $('f-jenis').value = 'masuk';
+    resetSerahForm();
+    resetMaintForm();
+    setMode('serah');
+    $('f-penerimaNama').value = session.user.nama;
+    setCtxBar();
+    showView('form');
+    tryRestoreDraftSerah();
+  }
+
+  async function startKeluar(t, btn){
+    const done = busy(btn, 'Menyiapkan…');
+    try{
+      let rows = null;
+      const masuk = (cur && cur.docs || []).find(d=> d.sheet === 'Tanda Terima' && d.jenis === 'masuk');
+      if(masuk){
+        try{ rows = parseMaybeJson((await api('getDoc', {sheet:'Tanda Terima', id: masuk.id})).record.barang); }catch(e){ /* pakai nama alat saja */ }
+      }
+      formInited = true;
+      $('f-jenis').value = 'keluar';
+      resetSerahForm();
+      resetMaintForm();
+      formCtx = {ticketId: t.id, kode: t.kode, namaAlat: t.namaAlat};
+      setMode('serah');
+      applyJenisDefaults();
+      $('f-kepada').value = t.customer || '';
+      $('f-pemberiNama').value = session.user.nama;
+      $('barang-body').innerHTML = '';
+      if(rows && rows.length) rows.forEach(b=> addBarangRow(b.nama, b.jumlah, ''));
+      else addBarangRow(t.namaAlat, '1', '');
+      setCtxBar();
+      showView('form');
+    }finally{ done(); }
+  }
+
+  function startMaint(t, jenis){
+    formInited = true;
+    $('f-jenis').value = 'masuk';
+    resetSerahForm();
+    resetMaintForm();
+    formCtx = {ticketId: t.id, kode: t.kode, namaAlat: t.namaAlat};
+    setMode('maintenance');
+    document.getElementById('mf-jenis-inspeksi').checked = jenis === 'Inspeksi';
+    document.getElementById('mf-jenis-service').checked = jenis === 'Service Report';
+    syncJenisUI();
+    $('mf-namaAlat').value = t.namaAlat || '';
+    $('mf-merkType').value = t.merkType || '';
+    $('mf-noSeri').value = t.noSeri || '';
+    $('mf-lokasi').value = t.customer || '';
+    $('mf-petugasNama').value = session.user.nama;
+    setCtxBar();
+    showView('form');
+    refreshSerialM();
+  }
+
+  async function editDoc(sheet, id){
+    try{
+      const r = await api('getDoc', {sheet: sheet, id: id});
+      const rec = r.record;
+      formInited = true;
+      formCtx = rec.ticketId ? {ticketId: rec.ticketId, kode: r.kode, namaAlat: ''} : null;
+      showView('form');
+      if(sheet === 'Tanda Terima'){
+        setMode('serah');
+        loadRecordIntoFormSerah(Object.assign({id: id}, rec));
+      }else{
+        setMode('maintenance');
+        resizeMaintenanceSigs();
+        loadRecordIntoFormMaintenance(Object.assign({id: id}, rec));
+      }
+      setCtxBar();
+    }catch(err){ toast(err.message, 'err'); }
+  }
+
+  /* =====================================================================
+     DAFTAR DOKUMEN
+     ===================================================================== */
+  let allDocs = [], docsTotal = 0;
+  async function loadDocs(){
+    $('docList').innerHTML = '<div class="skeleton" style="width:70%"></div><div class="skeleton"></div>';
+    try{
+      const r = await api('listDocs', {});
+      allDocs = r.docs || []; docsTotal = r.total || 0;
+      renderDocs();
+    }catch(err){
+      if(session) $('docList').innerHTML = '<div class="inline-err">' + esc(err.message) + '</div>';
+    }
+  }
+  function renderDocs(){
+    const q = $('docSearch').value.trim().toLowerCase(), f = $('docFilter').value;
+    const list = allDocs.filter(d=>{
+      if(f === 'tt' && d.sheet !== 'Tanda Terima') return false;
+      if(f === 'ins' && !(d.sheet === 'Inspeksi' && d.jenis !== 'Service Report')) return false;
+      if(f === 'srv' && d.jenis !== 'Service Report') return false;
+      if(!q) return true;
+      return [d.no, d.namaAlat, d.dari, d.kepada, d.lokasi, d.petugasNama, summarizeBarang(d.barang)].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    $('docCount').textContent = list.length + ' dokumen' + (docsTotal > allDocs.length ? ' (menampilkan ' + allDocs.length + ' terbaru dari ' + docsTotal + ')' : '');
+    if(!list.length){ $('docList').innerHTML = '<div class="empty-state">Tidak ada dokumen.</div>'; return; }
+    $('docList').innerHTML = list.map(d=>{
+      const ti = docTypeInfo(d);
+      const sum = d.sheet === 'Tanda Terima' ? ((d.dari || '-') + ' → ' + (d.kepada || '-') + ' · ' + summarizeBarang(d.barang)) : ((d.namaAlat || '-') + ' · ' + (d.lokasi || '-'));
+      return '<div class="panel" style="padding:12px 14px;"><div class="doc-line" style="border:none;padding:0;"><div class="dl-main"><span><span class="doc-type ' + ti.cls + '">' + ti.label + '</span> ' + esc(fmtDay(d.tanggal || d.createdAt)) + '</span>' +
+        '<b class="mono">' + esc(d.no) + '</b><span>' + esc(sum) + '</span></div><div class="ci-btns">' +
+        '<button type="button" class="btn btn-ghost btn-sm dl-pdf" data-sheet="' + esc(d.sheet) + '" data-id="' + esc(d.id) + '">Unduh PDF</button>' +
+        (d.ticketId ? '<button type="button" class="btn btn-ghost btn-sm dl-tiket" data-tid="' + esc(d.ticketId) + '">Tiket</button>' : '') +
+        (isAdmin() ? '<button type="button" class="btn btn-ghost btn-sm dl-edit" data-sheet="' + esc(d.sheet) + '" data-id="' + esc(d.id) + '">Edit</button><button type="button" class="btn btn-danger btn-sm dl-del" data-sheet="' + esc(d.sheet) + '" data-id="' + esc(d.id) + '" data-no="' + esc(d.no) + '">Hapus</button>' : '') +
+        '</div></div></div>';
+    }).join('');
+  }
+  $('docList').addEventListener('click', async e=>{
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.classList.contains('dl-pdf')) downloadDoc(b.dataset.sheet, b.dataset.id, b);
+    else if(b.classList.contains('dl-tiket')) openTicket(b.dataset.tid);
+    else if(b.classList.contains('dl-edit')) editDoc(b.dataset.sheet, b.dataset.id);
+    else if(b.classList.contains('dl-del')){
+      if(!confirm('Hapus dokumen ' + b.dataset.no + '? Tindakan ini tidak bisa dibatalkan.')) return;
+      try{ await api('deleteDoc', {sheet: b.dataset.sheet, id: b.dataset.id}); toast('Dokumen dihapus.', 'ok'); loadDocs(); }
+      catch(err){ toast(err.message, 'err'); }
+    }
+  });
+  $('docSearch').addEventListener('input', renderDocs);
+  $('docFilter').addEventListener('change', renderDocs);
+  $('btnRefreshDocs').addEventListener('click', loadDocs);
+
+  function savePdf(doc, name){
+    const url = URL.createObjectURL(doc.output('blob'));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 30000);
+  }
+  async function downloadDoc(sheet, id, btn){
+    const done = busy(btn, 'Menyiapkan…');
+    try{
+      await logosReady;
+      const r = await api('getDoc', {sheet: sheet, id: id});
+      const rec = r.record;
+      if(sheet === 'Tanda Terima'){
+        savePdf(buildPdf(rec, r.kode), 'Tanda-Terima-' + String(rec.noSurat || rec.id).replace(/\//g, '-') + '.pdf');
+      }else{
+        const prefix = rec.jenis === 'Service Report' ? 'Service-Report-' : 'Inspeksi-';
+        savePdf(buildMaintenancePdf(rec), prefix + String(rec.namaAlat || rec.id).replace(/[^\w\-]+/g, '-') + '.pdf');
+      }
+    }catch(err){ toast('Gagal membuat PDF: ' + err.message, 'err'); }
+    finally{ done(); }
+  }
+
+  /* =====================================================================
+     MULAI
+     ===================================================================== */
+  async function boot(){
+    if(SCRIPT_URL.indexOf('PASTE_URL') === 0) $('cfgWarn').hidden = false;
+    let saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }catch(e){}
+    if(saved && saved.token && saved.expiresAt > Date.now() && saved.user){
+      session = saved;
+      enterApp();
+      try{
+        const r = await api('session', {});
+        session.user = r.user; session.labels = r.labels; session.phases = r.phases;
+        saveSession(); applyRoleUI();
+      }catch(e){ /* sesi ditolak ditangani api(); gangguan jaringan diabaikan di sini */ }
+    }else{
+      showLogin('');
+    }
+  }
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible' && session && curView === 'dashboard') loadDashboard(true);
+  });
+  boot();
+})();
+</script>
+</body>
+</html>
