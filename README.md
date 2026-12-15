@@ -20,11 +20,18 @@ Aplikasi ini TERPISAH dari FormOnline lama (spreadsheet, Apps Script, dan repo b
 3. Jalankan fungsi `setup` sekali (beri izin). Sheet dibuat otomatis, termasuk sheet **Pengguna** berisi PIN Admin dan Teknisi 1 (acak 6 digit). Ganti/tambah PIN langsung di sheet itu; PIN tidak boleh kembar. Nonaktifkan pengguna = hapus barisnya.
 4. **Deploy** → New deployment → Web app → Execute as: *Me*, Who has access: *Anyone* → salin URL `/exec`.
 5. Buka `index.html` dan `tracking.html`, ganti `PASTE_URL_WEB_APP_DI_SINI` dengan URL tadi (satu baris di tiap file).
+   Di `tracking.html` isi juga `ADMIN_WA` dengan nomor WhatsApp admin (format `628xxxxxxxxxx`) agar tombol "Hubungi admin" muncul di halaman customer. Kosongkan bila tidak dipakai.
 6. **Repo baru** `servis-lab` di GitHub → upload semua file (kecuali `tests/` jika mau) → Settings → Pages → branch `main`, folder root.
 7. Buka `https://<akun>.github.io/servis-lab/` dan login dengan PIN.
-   Setelah mengubah Code.gs di kemudian hari: Deploy → Manage deployments → Edit → New version.
+   Setelah mengubah Code.gs di kemudian hari: tempel kode baru, jalankan `setup` sekali lagi (aman, tidak menghapus data; hanya menambah kolom baru), lalu Deploy → Manage deployments → Edit → New version.
+
+## Cara pakai singkat
+- **Service Report** = alat sudah diservis. **Inspeksi** = alat hanya diperiksa, tidak diservis, lalu dikembalikan seperti semula. Keduanya dari halaman tiket; status otomatis menjadi "Selesai Servis".
+- **Edit progres**: teknisi bisa mengedit catatan, label, dan foto miliknya sendiri sampai tiket berstatus Dikembalikan. Setelah itu hanya Admin. Setiap edit tercatat sebagai log internal (tidak terlihat customer).
+- Nama petugas/penerima di dokumen terisi otomatis dari akun, dan boleh diubah.
 
 ## Catatan
+- Sebulan sekali salin spreadsheet (File → Make a copy) sebagai cadangan. Foto disimpan di sheet sehingga ukurannya terus bertambah; arsipkan tiket tahun lalu bila mulai berat.
 - Sesi login 12 jam; 8x PIN salah mengunci 10 menit.
 - Hanya Admin: edit/hapus dokumen, tandai sudah dihubungi, atur label tahap, status "Dikembalikan" manual.
 - Foto disimpan base64 satu per sel (batas sel Sheets 50.000 karakter; aplikasi mengompres otomatis).

@@ -1,6 +1,6 @@
 // service-worker.js - Servis Alat Lab
 // Naikkan angka versi setiap kali file aplikasi diubah.
-const CACHE_NAME = 'servis-lab-v1';
+const CACHE_NAME = 'servis-lab-v2';
 
 const CORE_ASSETS = [
   './',

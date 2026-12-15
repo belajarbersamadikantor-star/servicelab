@@ -34,6 +34,7 @@
   .search input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;text-transform:uppercase;letter-spacing:.04em;font-family:'IBM Plex Mono',monospace;}
   .search input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
   .btn{font:inherit;font-weight:600;font-size:14px;border:none;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--marine);color:#fff;}
+  a.btn.wa{display:block;text-align:center;text-decoration:none;background:var(--ok);margin:0 0 14px;}
   .btn:disabled{opacity:.6;cursor:default;}
   .btn:active{background:var(--marine-dark);}
   .link{background:none;border:none;color:var(--marine);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:0;}
@@ -134,9 +135,18 @@
 (function(){
   /* GANTI dengan URL Web App Google Apps Script (deployment baru). */
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw1H0-SdlVnO3LmkZO0LQs0lEuozYEEkujsjMr1HPO1-kTREVKG6s1E2Q9ecAY4-lWRyQ/exec';
+  /* Nomor WhatsApp admin kantor, format 628xxxxxxxxxx (tanpa + dan spasi). Kosongkan untuk menyembunyikan tombol "Hubungi admin". */
+  const ADMIN_WA = '';
   const REFRESH_MS = 60000;
 
   const $ = id => document.getElementById(id);
+  function waBtn(t) {
+    const num = String(ADMIN_WA || '').replace(/\D/g, '');
+    if (!num) return '';
+    const msg = 'Halo, saya ingin menanyakan servis alat dengan kode tiket ' + t.kode + ' (' + (t.namaAlat || '') + ').';
+    return '<a class="btn wa" href="https://wa.me/' + num + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Hubungi admin via WhatsApp</a>';
+  }
+
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   let kode = '';
@@ -245,6 +255,7 @@
 
     const start = new Date(t.createdAt), end = finished ? new Date(t.updatedAt) : new Date(data.now);
     const days = isNaN(start) ? null : Math.max(0, Math.floor((end - start) / 86400000));
+    const isInsp = /\/INS\//.test(t.noSuratService || '');
     const lamaTxt = days === null ? '-' : (days === 0 ? 'Hari ini' : days + ' hari') + (finished ? '' : ' (berjalan)');
 
     const logs = data.logs.slice().reverse();
@@ -280,10 +291,11 @@
         '</div>' +
         '<div class="pills">' +
           pill(!!t.noSuratMasuk, 'Tanda Terima Masuk', 'Tanda Terima Masuk') +
-          ((t.noSuratService || !finished) ? pill(!!t.noSuratService, 'Service Report', 'Service Report belum terbit') : '') +
+          ((t.noSuratService || !finished) ? pill(!!t.noSuratService, isInsp ? 'Laporan Inspeksi' : 'Service Report', 'Laporan belum terbit') : '') +
           pill(!!t.noSuratKeluar, 'Tanda Terima Pengembalian', 'Belum dikembalikan') +
         '</div>' +
       '</div>' +
+      waBtn(t) +
       '<div class="card"><h2>Riwayat &amp; dokumentasi progres</h2>' +
         (tl ? '<div class="tl">' + tl + '</div>' : '<p class="sub">Belum ada catatan progres.</p>') +
       '</div>';

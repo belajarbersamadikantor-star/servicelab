@@ -57,7 +57,7 @@ const HEADERS = {
   'Tiket': ['id', 'kode', 'createdAt', 'updatedAt', 'namaAlat', 'merkType', 'noSeri', 'customer', 'kontak',
             'fase', 'label', 'noSuratMasuk', 'noSuratService', 'noSuratKeluar',
             'dihubungi', 'dihubungiOleh', 'dihubungiAt', 'dibuatOleh', 'dihapus'],
-  'Log': ['id', 'ticketId', 'waktu', 'tipe', 'fase', 'label', 'catatan', 'petugas', 'publik', 'fotoIds', 'clientKey'],
+  'Log': ['id', 'ticketId', 'waktu', 'tipe', 'fase', 'label', 'catatan', 'petugas', 'publik', 'fotoIds', 'clientKey', 'diedit'],
   'Foto': ['id', 'ticketId', 'logId', 'waktu', 'data'],
   'Tanda Terima': ['id', 'createdAt', 'noSurat', 'jenis', 'dari', 'kepada', 'barang',
                    'keterangan', 'tanggal', 'pemberiNama', 'penerimaNama',
@@ -119,6 +119,8 @@ function doPost(e) {
       case 'nextNumber':    return json_({ ok: true, noSurat: nextNumber_(docSheet_(body.sheet), body.jenis, body.tanggal) });
       case 'saveDoc':       return json_(saveDoc_(body, user));
       case 'addProgress':   return json_(addProgress_(body, user));
+      case 'editProgress':  return json_(editProgress_(body, user));
+      case 'deleteProgress': return json_(deleteProgress_(body, user));
       case 'updateTicket':  return json_(updateTicket_(body, user));
       case 'markContacted': return json_(markContacted_(body, user));
       case 'deleteTicket':  return json_(deleteTicket_(body, user));
@@ -138,6 +140,7 @@ function doPost(e) {
 
 function setup() {
   Object.keys(HEADERS).forEach(name => getSheet_(name));
+  upgradeHeaders_();
 
   const users = getSheet_('Pengguna');
   if (users.getLastRow() < 2) {
@@ -157,6 +160,19 @@ function setup() {
   const s1 = ss.getSheetByName('Sheet1') || ss.getSheetByName('Sheet 1') || ss.getSheetByName('Lembar1');
   if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
   return 'Setup selesai. Buka sheet "Pengguna" untuk melihat/mengganti PIN.';
+}
+
+/** Tambah judul kolom baru di sheet lama (aman dijalankan berulang). */
+function upgradeHeaders_() {
+  Object.keys(HEADERS).forEach(name => {
+    const sh = getSheet_(name);
+    const want = HEADERS[name];
+    const have = sh.getRange(1, 1, 1, want.length).getValues()[0].map(String);
+    if (have.join('|') !== want.join('|')) {
+      sh.getRange(1, 1, 1, want.length).setValues([want]).setFontWeight('bold');
+      sh.getRange(1, 1, sh.getMaxRows(), want.length).setNumberFormat('@');
+    }
+  });
 }
 
 function ensureSetup_() {
@@ -340,7 +356,7 @@ function getTicket_(id) {
     .sort((a, b) => String(a.waktu).localeCompare(String(b.waktu)))
     .map(l => ({
       id: l.id, waktu: l.waktu, tipe: l.tipe, fase: l.fase, label: l.label, catatan: l.catatan,
-      petugas: l.petugas, publik: l.publik !== 'FALSE', fotoIds: parseArr_(l.fotoIds)
+      petugas: l.petugas, publik: l.publik !== 'FALSE', fotoIds: parseArr_(l.fotoIds), diedit: !!l.diedit
     }));
   const docs = [];
   findRows_('Tanda Terima', 'ticketId', t.id).forEach(r =>
@@ -432,6 +448,80 @@ function addProgress_(body, user) {
       petugas: user.nama, publik: body.publik !== false, fotos: fotos, clientKey: ck
     });
     return { ok: true, ticket: ticketLight_(t) };
+  });
+}
+
+function canEditLog_(log, t, user) {
+  if (log.tipe !== 'progres') return 'Hanya catatan progres yang bisa diubah.';
+  if (user.role === 'Admin') return '';
+  if (log.petugas !== user.nama) return 'Progres ini dibuat teknisi lain. Hubungi Admin.';
+  if (t.fase === 'Dikembalikan') return 'Tiket sudah selesai (Dikembalikan). Hubungi Admin untuk mengubah.';
+  return '';
+}
+
+function editProgress_(body, user) {
+  const baru = checkFotos_(body.fotosBaru);
+  return withLock_(() => {
+    const t = getTicketById_(body.ticketId);
+    if (!t || t.dihapus === 'TRUE') return { ok: false, error: 'Tiket tidak ditemukan.' };
+    const log = findRows_('Log', 'id', body.logId).find(l => l.ticketId === t.id);
+    if (!log) return { ok: false, error: 'Catatan progres tidak ditemukan.' };
+    const deny = canEditLog_(log, t, user);
+    if (deny) return { ok: false, error: deny };
+
+    const catatan = body.catatan !== undefined ? String(body.catatan || '').trim() : log.catatan;
+    const hapus = (body.hapusFotoIds || []).map(String);
+    const ids = parseArr_(log.fotoIds);
+    const sisa = ids.filter(id => hapus.indexOf(id) < 0);
+    if (sisa.length + baru.length > CFG.MAX_FOTO_PER_UPDATE) return { ok: false, error: 'Maksimal ' + CFG.MAX_FOTO_PER_UPDATE + ' foto per catatan.' };
+    if (!catatan && !sisa.length && !baru.length) return { ok: false, error: 'Catatan atau foto tidak boleh kosong.' };
+
+    hapus.forEach(fid => {
+      if (ids.indexOf(fid) < 0) return;
+      const f = findRows_('Foto', 'id', fid).find(x => x.logId === log.id);
+      if (f) getSheet_('Foto').deleteRow(f._row);
+    });
+    const now = nowIso_();
+    baru.forEach(data => {
+      const fid = uid_('fto');
+      appendObj_('Foto', { id: fid, ticketId: t.id, logId: log.id, waktu: now, data: data });
+      sisa.push(fid);
+    });
+
+    const sebelum = log.catatan;
+    log.catatan = catatan;
+    if (body.label !== undefined) {
+      log.label = String(body.label || '').trim().slice(0, 80);
+      const semua = findRows_('Log', 'ticketId', t.id).filter(l => !(l.tipe === 'sistem' && l.publik === 'FALSE')).sort((a, b) => String(a.waktu).localeCompare(String(b.waktu)));
+      if (semua.length && semua[semua.length - 1].id === log.id && t.fase === log.fase) { t.label = log.label; saveTicket_(t); }
+    }
+    if (body.publik !== undefined) log.publik = body.publik === false ? 'FALSE' : 'TRUE';
+    log.fotoIds = JSON.stringify(sisa);
+    log.diedit = now + '|' + user.nama;
+    updateRow_('Log', log._row, log);
+    addLog_(t.id, { tipe: 'sistem', fase: t.fase, label: t.label, publik: false, petugas: user.nama,
+      catatan: 'Progres ' + String(log.waktu).slice(0, 16).replace('T', ' ') + ' diedit oleh ' + user.nama + '. Sebelumnya: "' + String(sebelum).slice(0, 300) + '"' });
+    return { ok: true };
+  });
+}
+
+function deleteProgress_(body, user) {
+  requireAdmin_(user);
+  return withLock_(() => {
+    const t = getTicketById_(body.ticketId);
+    if (!t || t.dihapus === 'TRUE') return { ok: false, error: 'Tiket tidak ditemukan.' };
+    const log = findRows_('Log', 'id', body.logId).find(l => l.ticketId === t.id);
+    if (!log) return { ok: false, error: 'Catatan progres tidak ditemukan.' };
+    if (log.tipe !== 'progres') return { ok: false, error: 'Hanya catatan progres yang bisa dihapus.' };
+    fotosOfLog_(t.id, log.id).forEach(f => {
+      const r = findRows_('Foto', 'id', f.id)[0];
+      if (r) getSheet_('Foto').deleteRow(r._row);
+    });
+    const again = findRows_('Log', 'id', log.id)[0];
+    getSheet_('Log').deleteRow(again._row);
+    addLog_(t.id, { tipe: 'sistem', fase: t.fase, label: t.label, publik: false, petugas: user.nama,
+      catatan: 'Catatan progres dihapus Admin. Isinya: "' + String(log.catatan).slice(0, 300) + '"' });
+    return { ok: true };
   });
 }
 
@@ -660,10 +750,12 @@ function saveDoc_(body, user) {
         if (rec.noSeri && !ticket.noSeri) ticket.noSeri = String(rec.noSeri);
         addLog_(ticket.id, { tipe: 'sistem', fase: ticket.fase, label: '', catatan: 'Service Report ' + no + ' diterbitkan. Servis selesai.', petugas: user.nama, publik: true, fotos: fotos });
       } else if (!isTT) {
-        if (ticket.fase === 'Diterima') ticket.fase = 'Dalam Proses';
+        // Inspeksi = alat TIDAK diservis, hanya diperiksa lalu dikembalikan seperti semula.
+        ticket.noSuratService = no;
+        if (ticket.fase !== 'Dikembalikan') { ticket.fase = 'Selesai Servis'; ticket.label = 'Inspeksi selesai, tidak diservis'; }
         if (rec.merkType && !ticket.merkType) ticket.merkType = String(rec.merkType);
         if (rec.noSeri && !ticket.noSeri) ticket.noSeri = String(rec.noSeri);
-        addLog_(ticket.id, { tipe: 'sistem', fase: ticket.fase, label: ticket.label, catatan: 'Dokumen Inspeksi ' + no + ' diterbitkan.', petugas: user.nama, publik: true, fotos: fotos });
+        addLog_(ticket.id, { tipe: 'sistem', fase: ticket.fase, label: ticket.label, catatan: 'Laporan Inspeksi ' + no + ' diterbitkan. Alat tidak diservis, siap dikembalikan.', petugas: user.nama, publik: true, fotos: fotos });
       }
       ticket.updatedAt = now;
       saveTicket_(ticket);
@@ -698,10 +790,10 @@ function deleteDoc_(body, user) {
         } else if (name === 'Tanda Terima' && found.jenis === 'masuk' && t.noSuratMasuk === no) {
           t.noSuratMasuk = '';
           note = 'Tanda Terima Masuk ' + no + ' dihapus Admin.';
-        } else if (name === 'Inspeksi' && found.jenis === 'Service Report' && t.noSuratService === no) {
+        } else if (name === 'Inspeksi' && t.noSuratService === no) {
           t.noSuratService = '';
-          if (t.fase === 'Selesai Servis') t.fase = 'Dalam Proses';
-          note = 'Service Report ' + no + ' dihapus Admin.';
+          if (t.fase === 'Selesai Servis') { t.fase = 'Dalam Proses'; t.label = ''; }
+          note = (found.jenis === 'Service Report' ? 'Service Report ' : 'Laporan Inspeksi ') + no + ' dihapus Admin.';
         }
         if (note) {
           addLog_(t.id, { tipe: 'sistem', fase: t.fase, label: t.label, catatan: note, petugas: user.nama, publik: false });

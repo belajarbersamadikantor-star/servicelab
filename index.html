@@ -357,12 +357,13 @@
   /* dashboard */
   .dash-actions{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
   .dash-actions .btn-primary{flex:1;min-width:200px;}
-  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
-  @media (max-width:560px){ .stat-grid{grid-template-columns:repeat(2,1fr);} }
-  .stat{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;}
-  .stat .n{display:block;font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--marine);line-height:1.1;}
-  .stat .l{display:block;font-size:12px;color:var(--slate);margin-top:2px;}
+  .stat-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .stat{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;}
+  .stat .l{font-size:13px;color:var(--slate);}
+  .stat .n{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--marine);}
   .stat.active{border-color:var(--teal);background:var(--teal-soft);}
+  .btn small{font-weight:500;opacity:.75;font-size:12px;}
+  .edit-box{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-top:6px;}
   .searchbar{margin-bottom:10px;}
   .searchbar input{width:100%;padding:12px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-family:'Inter',sans-serif;}
   .searchbar input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
@@ -2546,7 +2547,7 @@ if ('serviceWorker' in navigator) {
     tickets.forEach(t=>{ if(count[t.fase] !== undefined) count[t.fase]++; });
     count['Dikembalikan'] = totalDone;
     $('statGrid').innerHTML = PHASE_ORDER.map(p=>
-      '<button type="button" class="stat' + (dashFilter === p ? ' active' : '') + '" data-f="' + esc(p) + '"><span class="n">' + count[p] + '</span><span class="l">' + esc(p) + '</span></button>'
+      '<button type="button" class="stat' + (dashFilter === p ? ' active' : '') + '" data-f="' + esc(p) + '"><span class="l">' + esc(p) + '</span><span class="n">' + count[p] + '</span></button>'
     ).join('');
 
     const q = dashQuery.trim().toLowerCase();
@@ -2566,7 +2567,6 @@ if ('serviceWorker' in navigator) {
     }else{
       $('ticketList').innerHTML = list.map(t=>{
         const active = t.fase !== 'Dikembalikan';
-        const stale = active && daysSince(t.updatedAt) >= 7;
         const lama = daysSince(t.createdAt, active ? null : t.updatedAt);
         return '<button type="button" class="tcard" data-id="' + esc(t.id) + '">' +
           '<div class="tc-top"><span class="tc-kode mono">' + esc(t.kode) + '</span>' + faseBadge(t) + '</div>' +
@@ -2576,7 +2576,6 @@ if ('serviceWorker' in navigator) {
             (t.label && active ? '<span class="chip">' + esc(t.label) + '</span>' : '') +
             '<span>' + (lama === 0 ? 'Masuk hari ini' : lama + ' hari di workshop') + '</span>' +
             '<span>Update ' + esc(agoText(t.updatedAt)) + '</span>' +
-            (stale ? '<span class="chip stale">Tanpa update ' + daysSince(t.updatedAt) + ' hari</span>' : '') +
             (isAdmin() && !t.dihubungi && active ? '<span class="chip new">Belum dihubungi</span>' : '') +
           '</div></button>';
       }).join('');
@@ -2662,7 +2661,7 @@ if ('serviceWorker' in navigator) {
   let cur = null; // {ticket, logs, docs}
   let pfFotos = [];
   let pfKey = uid();
-  const photoCache = {}, photoState = {};
+  const photoCache = {}, photoState = {}, photoIds = {};
   let photoQueue = [], photoBusy = false;
 
   function docTypeInfo(d){
@@ -2689,6 +2688,12 @@ if ('serviceWorker' in navigator) {
     renderTicket();
   }
 
+  function canEditLog(l){
+    if(!cur || l.tipe !== 'progres') return false;
+    if(isAdmin()) return true;
+    return l.petugas === session.user.nama && cur.ticket.fase !== 'Dikembalikan';
+  }
+
   function renderTicket(){
     const t = cur.ticket, active = t.fase !== 'Dikembalikan';
     const lama = daysSince(t.createdAt, active ? null : t.updatedAt);
@@ -2707,10 +2712,11 @@ if ('serviceWorker' in navigator) {
     const logs = cur.logs.slice().reverse().map((l, i)=>{
       const title = l.label ? (l.label + (l.fase ? ' · ' + l.fase : '')) : (l.fase || 'Update');
       const photos = (l.fotoIds && l.fotoIds.length) ? '<div class="photos" data-log="' + esc(l.id) + '">' + l.fotoIds.map(()=> '<div class="ph loading"></div>').join('') + '</div>' : '';
-      return '<div class="tl-item' + (i === 0 ? ' first' : '') + (l.publik ? '' : ' internal') + '">' +
+      const canEdit = canEditLog(l);
+      return '<div class="tl-item' + (i === 0 ? ' first' : '') + (l.publik ? '' : ' internal') + '" data-lid="' + esc(l.id) + '">' +
         '<div class="tl-head"><span class="tl-title">' + esc(title) + (l.publik ? '' : ' <span class="chip">Internal</span>') + '</span><span class="tl-time">' + esc(fmtTime(l.waktu)) + '</span></div>' +
         (l.catatan ? '<div class="tl-note">' + esc(l.catatan) + '</div>' : '') +
-        (l.petugas ? '<div class="tl-by">Oleh: ' + esc(l.petugas) + '</div>' : '') + photos + '</div>';
+        (l.petugas ? '<div class="tl-by">Oleh: ' + esc(l.petugas) + (l.diedit ? ' · diedit' : '') + (canEdit ? ' · <button type="button" class="link-btn tl-edit" data-lid="' + esc(l.id) + '">Edit</button>' : '') + '</div>' : '') + photos + '</div>';
     }).join('');
 
     $('ticketDetail').innerHTML =
@@ -2733,7 +2739,7 @@ if ('serviceWorker' in navigator) {
 
       '<div class="panel"><h3>Tindakan</h3><div class="btn-row" style="margin-top:0;">' +
         (active || isAdmin() ? '<button type="button" class="btn btn-primary" id="btnProg">Update progres</button>' : '') +
-        (active ? '<button type="button" class="btn btn-ghost" id="btnSR">Service Report</button><button type="button" class="btn btn-ghost" id="btnINS">Inspeksi</button>' : '') +
+        (active ? '<button type="button" class="btn btn-ghost" id="btnSR">Service Report <small>(sudah diservis)</small></button><button type="button" class="btn btn-ghost" id="btnINS">Inspeksi <small>(tidak diservis)</small></button>' : '') +
         (active ? '<button type="button" class="btn btn-ghost" id="btnKeluar">Kembalikan alat</button>' : '') +
       '</div></div>' +
 
@@ -2799,6 +2805,7 @@ if ('serviceWorker' in navigator) {
     });
     on('pf-submit', submitProgress);
 
+    $('ticketDetail').querySelectorAll('.tl-edit').forEach(b=> b.addEventListener('click', ()=> openLogEditor(b.dataset.lid)));
     $('ticketDetail').querySelectorAll('.dl-pdf').forEach(b=> b.addEventListener('click', ()=> downloadDoc(b.dataset.sheet, b.dataset.id, b)));
     $('ticketDetail').querySelectorAll('.dl-edit').forEach(b=> b.addEventListener('click', ()=> editDoc(b.dataset.sheet, b.dataset.id)));
   }
@@ -2838,6 +2845,91 @@ if ('serviceWorker' in navigator) {
     }
   }
 
+  /* ---------- edit catatan progres ---------- */
+  let edit = null; // {id, log, keep:[{id,data}], baru:[dataUrl]}
+  async function openLogEditor(logId){
+    const l = cur.logs.find(x=> x.id === logId);
+    const item = document.querySelector('.tl-item[data-lid="' + logId + '"]');
+    if(!l || !item) return;
+    if(edit && edit.id !== logId){ renderTicket(); }
+    let keep = [];
+    if(l.fotoIds && l.fotoIds.length){
+      try{
+        if(!photoCache[logId]){
+          const r = await api('fotoLog', {ticketId: cur.ticket.id, logId: logId});
+          photoCache[logId] = r.fotos.map(f=> f.data); photoIds[logId] = r.fotos.map(f=> f.id);
+        }
+      }catch(err){ toast('Foto belum termuat: ' + err.message, 'err'); return; }
+      keep = photoCache[logId].map((d, i)=> ({id: photoIds[logId][i], data: d}));
+    }
+    edit = {id: logId, log: l, keep: keep, baru: []};
+    const labelOptions = (session.labels || []).map(x=> '<option value="' + esc(x) + '"></option>').join('');
+    const item2 = document.querySelector('.tl-item[data-lid="' + logId + '"]');
+    item2.innerHTML =
+      '<div class="edit-box">' +
+        '<div class="field"><label>Catatan</label><textarea id="ed-catatan">' + esc(l.catatan || '') + '</textarea></div>' +
+        '<div class="field"><label>Tahap (label)</label><input type="text" id="ed-label" list="ed-labels" maxlength="80" value="' + esc(l.label || '') + '"><datalist id="ed-labels">' + labelOptions + '</datalist></div>' +
+        '<div class="field"><label>Foto</label><div class="foto-dyn-grid" id="ed-foto-list"></div><input type="file" accept="image/*" multiple id="ed-foto-input" style="display:none;"></div>' +
+        '<label class="check-line"><input type="checkbox" id="ed-internal"' + (l.publik ? '' : ' checked') + '><span>Catatan internal (tidak ditampilkan ke customer)</span></label>' +
+        '<div class="status-msg" id="ed-msg"></div>' +
+        '<div class="btn-row"><button type="button" class="btn btn-primary btn-sm" id="ed-save">Simpan perubahan</button><button type="button" class="btn btn-ghost btn-sm" id="ed-cancel">Batal</button>' +
+        (isAdmin() ? '<button type="button" class="btn btn-danger btn-sm" id="ed-del">Hapus catatan</button>' : '') + '</div>' +
+      '</div>';
+    paintEditFotos();
+    $('ed-cancel').onclick = ()=>{ edit = null; renderTicket(); };
+    $('ed-foto-input').onchange = async e=>{
+      for(const file of Array.from(e.target.files || [])){
+        if(edit.keep.length + edit.baru.length >= MAX_FOTO) break;
+        try{ edit.baru.push(await resizeImageFile(file, 1000)); }catch(err){ /* lewati */ }
+      }
+      e.target.value = ''; paintEditFotos();
+    };
+    $('ed-save').onclick = saveLogEdit;
+    if($('ed-del')) $('ed-del').onclick = async ()=>{
+      if(!confirm('Hapus catatan progres ini beserta fotonya? Tindakan ini tidak bisa dibatalkan.')) return;
+      const done = busy($('ed-del'), '…');
+      try{ await api('deleteProgress', {ticketId: cur.ticket.id, logId: edit.id}); delete photoCache[edit.id]; edit = null; await reloadTicket(); toast('Catatan dihapus.', 'ok'); }
+      catch(err){ $('ed-msg').textContent = err.message; $('ed-msg').className = 'status-msg err'; done(); }
+    };
+    $('ed-catatan').focus();
+  }
+  function paintEditFotos(){
+    const wrap = $('ed-foto-list');
+    if(!wrap || !edit) return;
+    let html = edit.keep.map((f, i)=> '<div class="foto-thumb"><img src="' + f.data + '" alt="Foto"><button type="button" class="del-foto" data-k="' + i + '" title="Hapus foto">&times;</button></div>').join('') +
+      edit.baru.map((u, i)=> '<div class="foto-thumb"><img src="' + u + '" alt="Foto baru"><button type="button" class="del-foto" data-b="' + i + '" title="Hapus foto">&times;</button></div>').join('');
+    if(edit.keep.length + edit.baru.length < MAX_FOTO) html += '<div class="foto-add-tile" id="ed-add"><span class="plus">+</span><span>Tambah Foto</span></div>';
+    wrap.innerHTML = html;
+    if($('ed-add')) $('ed-add').onclick = ()=> $('ed-foto-input').click();
+    wrap.querySelectorAll('.del-foto').forEach(b=> b.onclick = ()=>{
+      if(b.dataset.k !== undefined) edit.keep.splice(Number(b.dataset.k), 1); else edit.baru.splice(Number(b.dataset.b), 1);
+      paintEditFotos();
+    });
+  }
+  async function saveLogEdit(){
+    const l = edit.log;
+    const internal = $('ed-internal').checked;
+    if(!l.publik && !internal && !confirm('Catatan ini akan menjadi terlihat oleh customer. Lanjutkan?')) return;
+    const keptIds = edit.keep.map(f=> f.id);
+    const hapus = (l.fotoIds || []).filter(id=> keptIds.indexOf(id) < 0);
+    const done = busy($('ed-save'), 'Menyimpan…');
+    try{
+      await api('editProgress', {
+        ticketId: cur.ticket.id, logId: edit.id,
+        catatan: $('ed-catatan').value.trim(), label: $('ed-label').value.trim(),
+        publik: !internal, hapusFotoIds: hapus, fotosBaru: edit.baru
+      });
+      delete photoCache[edit.id]; delete photoState[edit.id]; delete photoIds[edit.id];
+      edit = null;
+      await reloadTicket();
+      toast('Perubahan tersimpan.', 'ok');
+    }catch(err){
+      $('ed-msg').textContent = err.message + ' Isian Anda tidak hilang, silakan coba lagi.';
+      $('ed-msg').className = 'status-msg err';
+      done();
+    }
+  }
+
   /* foto timeline: diminta satu per satu & di-cache supaya hemat kuota */
   function queuePhotos(){
     $('ticketDetail').querySelectorAll('.photos[data-log]').forEach(box=>{
@@ -2858,6 +2950,7 @@ if ('serviceWorker' in navigator) {
       try{
         const r = await api('fotoLog', {ticketId: tid, logId: id});
         photoCache[id] = r.fotos.map(f=> f.data);
+        photoIds[id] = r.fotos.map(f=> f.id);
         photoState[id] = 'done';
       }catch(e){ photoState[id] = 'error'; if(!session) break; }
       const box = document.querySelector('.photos[data-log="' + id + '"]');
